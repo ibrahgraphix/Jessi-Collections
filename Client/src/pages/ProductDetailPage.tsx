@@ -33,7 +33,7 @@ export function ProductDetailPage() {
       try {
         setLoading(true);
         setError(null);
-        const fetchedProduct = await fetchProduct(id);
+        const fetchedProduct = await fetchProduct(id as string);
         console.log("Fetched product:", fetchedProduct); // Debug log
         setProduct(fetchedProduct);
         // Seller is enriched in fetchedProduct
@@ -66,44 +66,32 @@ export function ProductDetailPage() {
     if (!product || !id) return;
 
     const viewedKey = `viewed_product_${id}`;
-    const lastViewedStr = localStorage.getItem(viewedKey);
     const now = Date.now();
     const oneDayMs = 24 * 60 * 60 * 1000;
+    
+    // Check if we already incremented this in the current session/render cycle
+    // to avoid React strict mode double-firing
+    if ((window as any)[viewedKey]) return;
+
+    const lastViewedStr = localStorage.getItem(viewedKey);
     const lastViewed = lastViewedStr ? parseInt(lastViewedStr, 10) : 0;
 
     if (!lastViewedStr || now - lastViewed > oneDayMs) {
+      (window as any)[viewedKey] = true; // Set session flag
       const incrementViewIfNeeded = async () => {
         try {
           await incrementProductView(id);
           localStorage.setItem(viewedKey, now.toString());
-          try {
-            const updatedProduct = await fetchProduct(id);
-            setProduct(updatedProduct);
-            const enrichedSeller = updatedProduct?.seller;
-            if (enrichedSeller) {
-              setSeller({
-                ...enrichedSeller,
-                shop_name: enrichedSeller.shop_name,
-                bio: enrichedSeller.bio,
-                city: enrichedSeller.city,
-                region: enrichedSeller.region,
-                whatsapp_number: enrichedSeller.whatsapp_number,
-                phone_number:
-                  enrichedSeller.phone_number || enrichedSeller.whatsapp_number,
-                product_count: enrichedSeller.product_count || 0,
-                profile_views: enrichedSeller.profile_views || 0,
-              });
-            }
-          } catch (refetchErr) {
-            console.error("Refetch failed after increment", refetchErr);
-          }
+          // Fetch updated count
+          const updatedProduct = await fetchProduct(id);
+          setProduct(updatedProduct);
         } catch (incErr) {
           console.error("Failed to increment product view", incErr);
         }
       };
       incrementViewIfNeeded();
     }
-  }, [product, id]);
+  }, [product?.id, id]);
 
   if (loading) {
     return (

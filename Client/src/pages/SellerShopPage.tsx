@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin, Phone, Eye, Package } from "lucide-react";
 import { ProductCard } from "../components/products/ProductCard";
 import { generateWhatsAppLink, generateCallLink } from "../utils/helpers";
@@ -12,6 +12,7 @@ import {
 export function SellerShopPage() {
   const params = useParams<Record<string, string | undefined>>();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Accept multiple possible param names: sellerId, id, slug, shopSlug
   const routeParam =
@@ -60,11 +61,14 @@ export function SellerShopPage() {
         // 3) increment seller profile view once per device per 24 hours
         try {
           const viewedKey = `viewed_seller_${sellerIdentifier}`;
+          if ((window as any)[viewedKey]) return; // Stop if already done this session
+
           const lastStr = localStorage.getItem(viewedKey);
           const now = Date.now();
           const oneDayMs = 24 * 60 * 60 * 1000;
           const last = lastStr ? parseInt(lastStr, 10) : 0;
           if (!lastStr || now - last > oneDayMs) {
+            (window as any)[viewedKey] = true; // Set session flag
             // try incrementing on server
             await incrementSellerProfileView(String(sellerIdentifier));
             localStorage.setItem(viewedKey, String(now));
@@ -93,6 +97,10 @@ export function SellerShopPage() {
 
     loadSellerProductsAndProfile();
   }, [sellerIdentifier]);
+
+  const handleProductClick = (productId: string) => {
+    navigate(`/product/${productId}`);
+  };
 
   // Determine if we have seller details from the first product or from fetched profile
   const firstProduct = products?.[0] ?? null;
@@ -259,7 +267,8 @@ export function SellerShopPage() {
           </div>
         </div>
 
-        {/* Products */}
+        {/* Products - HIDDEN as requested */}
+        {/*
         <div>
           <h2 className="text-white mb-4">Products ({products.length})</h2>
           {products.length === 0 ? (
@@ -272,6 +281,7 @@ export function SellerShopPage() {
                 <ProductCard
                   key={product.id ?? product._id ?? JSON.stringify(product)}
                   product={product}
+                  onClick={() => handleProductClick(product.id)}
                   seller={
                     product.seller ?? {
                       id: normalizedSeller.id,
@@ -289,6 +299,7 @@ export function SellerShopPage() {
             </div>
           )}
         </div>
+        */}
       </main>
     </div>
   );
