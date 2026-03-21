@@ -30,7 +30,7 @@ export async function createProduct(
       imageUrls = undefined;
     }
     // uploaded files are available via req.files (multer memoryStorage)
-    const files = (req as any).files as Express.Multer.File[] | undefined;
+    const files = (req as any).files as any[] | undefined;
     const uploadFiles = files?.map((f) => ({
       buffer: f.buffer as Buffer,
       originalname: f.originalname,
@@ -89,7 +89,7 @@ export async function updateProduct(
     } catch {
       imageUrls = undefined;
     }
-    const files = (req as any).files as Express.Multer.File[] | undefined;
+    const files = (req as any).files as any[] | undefined;
     const uploadFiles = files?.map((f) => ({
       buffer: f.buffer as Buffer,
       originalname: f.originalname,

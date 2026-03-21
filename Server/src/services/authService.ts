@@ -48,7 +48,7 @@ async function registerSeller(input: {
 }
 
 async function completeSellerProfile(
-  sellerId: number,
+  sellerId: number | string,
   payload: {
     shop_name: string;
     whatsapp_number?: string | null;

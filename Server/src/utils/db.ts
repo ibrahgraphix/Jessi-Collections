@@ -31,7 +31,7 @@ console.log("DB Config Used:", {
 });
 
 // optional: log when pool emits errors
-pool.on("error", (err) => {
+pool.on("error", (err: any) => {
   console.error("Unexpected error on idle Postgres client", err);
   // process.exit(-1); // optional: crash on pool error in production
 });
@@ -43,7 +43,7 @@ pool.on("error", (err) => {
 export async function query<T = any>(text: string, params?: any[]) {
   const start = Date.now();
   try {
-    const res = await pool.query<T>(text, params);
+    const res = await (pool as any).query<T>(text, params);
     const duration = Date.now() - start;
     // Optional: console.log('executed query', { text, duration, rows: res.rowCount });
     return res;

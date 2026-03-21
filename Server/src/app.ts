@@ -42,6 +42,10 @@ app.use(express.json());
 app.use("/api", routes);
 app.use("/", routes);
 
+// Health check
+app.get("/api/health", (req, res) => res.json({ status: "ok", message: "Bakend is running" }));
+app.get("/health", (req, res) => res.json({ status: "ok" }));
+
 // global error handler
 app.use(errorHandler);
 //Products route
