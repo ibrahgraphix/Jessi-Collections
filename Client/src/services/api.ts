@@ -1,6 +1,6 @@
 // src/services/api.ts
 const API_BASE =
-  (import.meta.env.VITE_API_BASE as string) || "http://localhost:4000";
+  ((import.meta.env.VITE_API_BASE as string) || "http://localhost:4000").replace(/\/$/, "");
 const TOKEN_KEY = "mtaamarket_token";
 const SELLER_KEY = "mtaamarket_seller";
 const PENDING_SELLER_KEY = "mtaamarket_pending_seller";

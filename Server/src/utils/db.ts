@@ -43,7 +43,7 @@ pool.on("error", (err: any) => {
 export async function query<T = any>(text: string, params?: any[]) {
   const start = Date.now();
   try {
-    const res = await (pool as any).query<T>(text, params);
+    const res = await (pool as any).query(text, params);
     const duration = Date.now() - start;
     // Optional: console.log('executed query', { text, duration, rows: res.rowCount });
     return res;
