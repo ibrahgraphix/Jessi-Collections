@@ -159,12 +159,12 @@ export function ProductDetailPage() {
                   >
                     Share via WhatsApp
                   </button>
-                  <button
+                  {/*<button
                     onClick={handleCopyLink}
                     className="w-full px-4 py-2 text-left hover:bg-[#050505] transition-colors"
                   >
                     Copy Link
-                  </button>
+                  </button>*/}
                 </div>
               )}
             </div>
