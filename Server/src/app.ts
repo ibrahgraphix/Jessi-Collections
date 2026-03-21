@@ -21,16 +21,30 @@ const corsOptions = {
     origin: string | undefined,
     callback: (err: Error | null, allow?: boolean) => void
   ) => {
-    // If no origin (e.g. curl, Postman, server-to-server), allow it.
+    // If no origin (e.g. curl, Postman), allow it.
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
+    
+    // Normalize origin for comparison (remove trailing slash, keep lower case)
+    const normalizedOrigin = origin.replace(/\/$/, "").toLowerCase();
+    const isAllowed = allowedOrigins.some(ao => {
+        const normalizedAo = ao.replace(/\/$/, "").toLowerCase();
+        return normalizedAo === normalizedOrigin || normalizedAo === "*";
+    });
+
+    if (isAllowed) {
+      callback(null, true);
+    } else {
+      console.warn(`CORS blocked for origin: ${origin}. Allowed origins: ${allowedOrigins.join(", ")}`);
+      // Instead of failing with an error, we just don't set the header.
+      // But for debugging, we can return null, true if we want to bypass,
+      // right now we'll stick to failing but without throwing a global error that hides headers.
+      callback(null, false);
     }
-    // Reject others
-    return callback(new Error("Not allowed by CORS"));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  preflightContinue: false,
   optionsSuccessStatus: 204,
 };
 
