@@ -17,6 +17,7 @@ export type ProductImageRow = {
   id?: string;
   product_id?: string;
   image_url: string;
+  public_id?: string;
   position?: number;
   created_at?: string;
 };

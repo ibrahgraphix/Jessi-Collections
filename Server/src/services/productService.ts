@@ -12,7 +12,7 @@ import { getDefaultProjectId } from "../utils/projectHelper";
 async function uploadToCloudinary(
   source: Buffer | string,
   folder: string
-): Promise<string> {
+): Promise<{ secure_url: string; public_id: string }> {
   return new Promise((resolve, reject) => {
     const uploadOptions = {
       folder: `jessi-collections/${folder}`,
@@ -25,7 +25,7 @@ async function uploadToCloudinary(
       // Upload from URL
       cloudinary.uploader.upload(source, uploadOptions, (error: any, result: any) => {
         if (error) reject(error);
-        else resolve(result!.secure_url);
+        else resolve({ secure_url: result!.secure_url, public_id: result!.public_id });
       });
     } else {
       // Upload from Buffer
@@ -33,7 +33,7 @@ async function uploadToCloudinary(
         uploadOptions,
         (error: any, result: any) => {
           if (error) reject(error);
-          else resolve(result!.secure_url);
+          else resolve({ secure_url: result!.secure_url, public_id: result!.public_id });
         }
       );
       stream.end(source);
@@ -142,10 +142,11 @@ export async function createProductWithImages(options: {
     for (const url of options.imageUrls) {
       if (!url || !String(url).trim()) continue;
       try {
-        const cloudinaryUrl = await uploadToCloudinary(String(url).trim(), `${options.sellerId}/${product.id}`);
+        const uploadRes = await uploadToCloudinary(String(url).trim(), `${options.sellerId}/${product.id}`);
         imagesToInsert.push({
           product_id: product.id,
-          image_url: cloudinaryUrl,
+          image_url: uploadRes.secure_url,
+          public_id: uploadRes.public_id,
           position: position++,
         });
       } catch (err) {
@@ -164,10 +165,11 @@ export async function createProductWithImages(options: {
   if (Array.isArray(options.uploadFiles) && options.uploadFiles.length > 0) {
     for (const f of options.uploadFiles) {
       try {
-        const publicUrl = await uploadToCloudinary(f.buffer, `${options.sellerId}/${product.id}`);
+        const uploadRes = await uploadToCloudinary(f.buffer, `${options.sellerId}/${product.id}`);
         imagesToInsert.push({
           product_id: product.id,
-          image_url: publicUrl,
+          image_url: uploadRes.secure_url,
+          public_id: uploadRes.public_id,
           position: position++,
         });
       } catch (err: any) {
@@ -252,19 +254,19 @@ export async function updateProductWithImages(options: {
     throw err;
   }
   await repo.deleteProductImagesByProduct(options.productId);
-  const newImageUrls: string[] = [];
+  const newImageUrls: { url: string; public_id?: string }[] = [];
 
   // Re-upload/transform existing URLs to ensure they are on Cloudinary
   if (options.imageUrls && options.imageUrls.length > 0) {
     for (const url of options.imageUrls) {
       if (url.includes("cloudinary.com")) {
-        newImageUrls.push(url);
+        newImageUrls.push({ url });
       } else {
         try {
-          const cloudUrl = await uploadToCloudinary(url, `${options.sellerId}/${options.productId}`);
-          newImageUrls.push(cloudUrl);
+          const uploadRes = await uploadToCloudinary(url, `${options.sellerId}/${options.productId}`);
+          newImageUrls.push({ url: uploadRes.secure_url, public_id: uploadRes.public_id });
         } catch {
-          newImageUrls.push(url);
+          newImageUrls.push({ url });
         }
       }
     }
@@ -273,8 +275,8 @@ export async function updateProductWithImages(options: {
   if (options.uploadFiles && options.uploadFiles.length > 0) {
     for (const f of options.uploadFiles) {
       try {
-        const publicUrl = await uploadToCloudinary(f.buffer, `${options.sellerId}/${options.productId}`);
-        newImageUrls.push(publicUrl);
+        const uploadRes = await uploadToCloudinary(f.buffer, `${options.sellerId}/${options.productId}`);
+        newImageUrls.push({ url: uploadRes.secure_url, public_id: uploadRes.public_id });
       } catch (err: any) {
         console.error("Cloudinary upload failed for file:", f.originalname, err);
         continue;
@@ -282,9 +284,10 @@ export async function updateProductWithImages(options: {
     }
   }
   if (newImageUrls.length > 0) {
-    const imagesToInsert: ProductImageRow[] = newImageUrls.map((url, i) => ({
+    const imagesToInsert: ProductImageRow[] = newImageUrls.map((img: any, i) => ({
       product_id: options.productId,
-      image_url: url,
+      image_url: img.url,
+      public_id: img.public_id,
       position: i,
     }));
     try {
@@ -309,9 +312,9 @@ export async function deleteProduct(options: {
   const images = await repo.getProductImagesForProducts([options.productId]);
   for (const img of images) {
     try {
-      const publicId = getPublicIdFromUrl(img.image_url);
+      let publicId = img.public_id || getPublicIdFromUrl(img.image_url);
       if (publicId && img.image_url.includes("cloudinary.com")) {
-        await cloudinary.uploader.destroy(publicId);
+        await cloudinary.uploader.destroy(publicId, { invalidate: true });
       }
     } catch (err) {
       console.error("Failed to delete from Cloudinary:", img.image_url, err);
