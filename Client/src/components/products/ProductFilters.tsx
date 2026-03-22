@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
-import { FilterOptions } from '../../types';
+import { FilterOptions } from '../../types/index';
 import { CATEGORIES } from '../../data/mockData';
 
 interface ProductFiltersProps {

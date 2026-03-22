@@ -48,9 +48,9 @@ export function Header({
                 <div className="w-10 h-10 bg-gradient-to-br from-gold-500 to-gold-700 rounded-lg flex items-center justify-center">
                   <Store className="w-6 h-6 text-black" />
                 </div>
-                <div className="hidden sm:block">
-                  <div className="text-white">Jessi Collections</div>
-                  <div className="text-xs text-gray-400">Lets talk about fashion</div>
+                <div className="flex flex-col">
+                  <div className="text-white text-sm sm:text-base font-semibold">Jessi Collections</div>
+                  <div className="text-[10px] sm:text-xs text-gray-400">Lets talk about fashion</div>
                 </div>
               </Link>
             )}

@@ -20,7 +20,7 @@ export function BottomNav() {
         </Link>
 
         <Link
-          to="/"
+          to="/?search=true"
           className="flex flex-col items-center gap-1 p-2 rounded-lg text-white"
         >
           <Search className="w-6 h-6" />

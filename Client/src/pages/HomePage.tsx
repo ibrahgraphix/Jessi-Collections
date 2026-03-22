@@ -1,16 +1,18 @@
 // src/pages/HomePage.tsx
-import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "../components/layout/Header";
 import { BottomNav } from "../components/layout/BottomNav";
 import { ProductCard } from "../components/products/ProductCard";
 import { Search } from "lucide-react";
 import { CATEGORIES } from "../data/mockData";
-import { FilterOptions } from "../types";
+import { FilterOptions } from "../types/index";
 import { fetchProducts, getAuthToken } from "../services/api";
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<FilterOptions>({
@@ -28,6 +30,13 @@ export function HomePage() {
     setIsAuthenticated(!!getAuthToken());
     loadProducts();
   }, []);
+
+  useEffect(() => {
+    if (searchParams.get('search') === 'true' && searchInputRef.current) {
+      searchInputRef.current.focus();
+      searchInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [searchParams]);
 
   async function loadProducts() {
     setLoading(true);
@@ -116,6 +125,7 @@ export function HomePage() {
           <div className="w-[60%] sm:w-1/2 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
+              ref={searchInputRef}
               type="text"
               placeholder="Search products..."
               value={searchQuery}
