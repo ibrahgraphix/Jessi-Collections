@@ -216,7 +216,11 @@ export function ProductDetailPage() {
             {seller && (
               <div>
                 <h2 className="text-white mb-3">Seller Information</h2>
-                <SellerCard seller={seller} />
+                <SellerCard 
+                  seller={seller} 
+                  productName={product.title}
+                  productId={product.id}
+                />
               </div>
             )}
           </div>

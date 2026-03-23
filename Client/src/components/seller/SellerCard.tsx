@@ -7,9 +7,16 @@ import { generateWhatsAppLink, generateCallLink } from "../../utils/helpers";
 interface SellerCardProps {
   seller: Seller;
   showActions?: boolean;
+  productName?: string;
+  productId?: string;
 }
 
-export function SellerCard({ seller, showActions = true }: SellerCardProps) {
+export function SellerCard({ 
+  seller, 
+  showActions = true,
+  productName = "General Inquiry",
+  productId = seller.id
+}: SellerCardProps) {
   return (
     <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
       <div className="flex items-start gap-3 mb-3">
@@ -62,8 +69,8 @@ export function SellerCard({ seller, showActions = true }: SellerCardProps) {
           <a
             href={generateWhatsAppLink(
               seller.whatsapp_number,
-              "General Inquiry",
-              seller.id
+              productName,
+              productId
             )}
             target="_blank"
             rel="noopener noreferrer"

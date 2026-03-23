@@ -24,7 +24,15 @@ export const generateWhatsAppLink = (
   productName: string,
   productId: string
 ): string => {
-  const message = `Hi! I'm interested in your product: ${productName} (ID: ${productId})`;
+  const isGeneral = productName === "General Inquiry";
+  const url = isGeneral 
+    ? `${window.location.origin}/shop/${productId}` 
+    : `${window.location.origin}/product/${productId}`;
+    
+  const message = isGeneral
+    ? `Habari! Nahitaji kufahamu zaidi kuhusu duka lako: ${url}`
+    : `Habari! Napendezwa na bidhaa yako: ${productName}. Unaweza kuipata hapa: ${url}`;
+    
   const encodedMessage = encodeURIComponent(message);
   return `https://wa.me/${phoneNumber.replace(/[^0-9]/g, '')}?text=${encodedMessage}`;
 };
