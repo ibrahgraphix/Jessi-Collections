@@ -5,6 +5,7 @@ export type ProductRow = {
   category_id: string;
   title: string;
   price: number;
+  discount_price?: number;
   description: string;
   is_active?: boolean;
   is_blocked?: boolean;

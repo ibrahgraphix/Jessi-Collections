@@ -74,6 +74,7 @@ export async function createProductWithImages(options: {
   sellerId: string;
   title: string;
   price: number;
+  discount_price?: number;
   description: string;
   categoryName: string;
   isActive?: boolean;
@@ -117,6 +118,7 @@ export async function createProductWithImages(options: {
     category_id: cat.id,
     title: options.title,
     price: options.price,
+    discount_price: options.discount_price,
     description: options.description,
     is_active: options.isActive ?? true,
     is_blocked: false,
@@ -196,6 +198,7 @@ export async function updateProductWithImages(options: {
   sellerId: string;
   title: string;
   price: number;
+  discount_price?: number;
   description: string;
   categoryName: string;
   isActive?: boolean;
@@ -243,6 +246,7 @@ export async function updateProductWithImages(options: {
   const updatePayload: Partial<ProductRow> = {
     title: options.title,
     price: options.price,
+    discount_price: options.discount_price,
     description: options.description,
     category_id: cat.id,
     is_active: options.isActive ?? true,

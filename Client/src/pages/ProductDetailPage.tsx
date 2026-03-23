@@ -187,8 +187,24 @@ export function ProductDetailPage() {
             {/* Product Info */}
             <div>
               <h1 className="text-white mb-3">{product.title}</h1>
-              <div className="text-white mb-4">
-                {formatPrice(product.price)}
+              <div className="flex items-baseline gap-3 mb-4">
+                {product.discount_price && Number(product.discount_price) > 0 ? (
+                  <>
+                    <div className="text-2xl font-bold text-white">
+                      {formatPrice(Number(product.discount_price))}
+                    </div>
+                    <div className="text-lg text-gray-500 line-through">
+                      {formatPrice(product.price)}
+                    </div>
+                    <span className="bg-red-600/20 text-red-500 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide">
+                      Sale
+                    </span>
+                  </>
+                ) : (
+                  <div className="text-2xl font-bold text-white">
+                    {formatPrice(product.price)}
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap gap-4 text-sm text-white mb-4">
                 <div className="flex items-center gap-1">

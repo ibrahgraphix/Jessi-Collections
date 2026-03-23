@@ -169,7 +169,7 @@ export const CATEGORIES = [
   "All",
   "Suit",
   "2 Piece Set",
-  "Gowns",
+  "Dresses",
   "Ladies Slim Fit Shirt",
   "Handbag",
   "Mitandio/Scarves",

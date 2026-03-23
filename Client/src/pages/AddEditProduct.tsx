@@ -17,6 +17,7 @@ export function AddEditProduct() {
   const [formData, setFormData] = useState({
     name: "",
     price: "",
+    discountPrice: "",
     description: "",
     category: CATEGORIES.find((c) => c !== "All") || "Phones",
     isActive: true,
@@ -67,6 +68,7 @@ export function AddEditProduct() {
           setFormData({
             name: product.title || "",
             price: product.price ? String(product.price) : "",
+            discountPrice: product.discount_price ? String(product.discount_price) : "",
             description: product.description || "",
             category:
               product.categories?.name ||
@@ -94,6 +96,7 @@ export function AddEditProduct() {
       const payload = {
         title: formData.name,
         price: Number(formData.price),
+        discount_price: formData.discountPrice ? Number(formData.discountPrice) : undefined,
         description: formData.description,
         category: formData.category,
         isActive: formData.isActive ?? true, // Ensure active by default
@@ -262,6 +265,23 @@ export function AddEditProduct() {
               step="1000"
               placeholder="0"
               value={formData.price}
+              onChange={handleChange}
+              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+            />
+          </div>
+          {/* Discount Price */}
+          <div>
+            <label htmlFor="discountPrice" className="block text-white mb-2">
+              Discount Price (TZS) - Optional
+            </label>
+            <input
+              type="number"
+              id="discountPrice"
+              name="discountPrice"
+              min="0"
+              step="1000"
+              placeholder="Leave empty for no discount"
+              value={formData.discountPrice}
               onChange={handleChange}
               className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
             />

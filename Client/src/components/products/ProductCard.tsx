@@ -122,12 +122,34 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
               {product?.categories?.name || product?.category || ""}
             </div>
             {/* Price */}
-            <div
-              className="text-[#c5a059] font-bold mb-1"
-              style={{ fontSize: "0.95rem" }}
-            >
-              {priceLabel}
+            <div className="flex flex-wrap items-baseline gap-2 mb-1">
+              {product?.discount_price && Number(product.discount_price) > 0 ? (
+                <>
+                  <div
+                    className="text-[#c5a059] font-bold"
+                    style={{ fontSize: "0.95rem" }}
+                  >
+                    {formatPrice(Number(product.discount_price))}
+                  </div>
+                  <div className="text-gray-500 line-through text-xs">
+                    {priceLabel}
+                  </div>
+                </>
+              ) : (
+                <div
+                  className="text-[#c5a059] font-bold"
+                  style={{ fontSize: "0.95rem" }}
+                >
+                  {priceLabel}
+                </div>
+              )}
             </div>
+            {/* Discount Badge if applicable */}
+            {product?.discount_price && Number(product.discount_price) > 0 && (
+              <div className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm z-10">
+                Sale
+              </div>
+            )}
             {/* Location with smaller icon */}
             <div
               className="flex items-center gap-1 text-gray-400 mb-1"

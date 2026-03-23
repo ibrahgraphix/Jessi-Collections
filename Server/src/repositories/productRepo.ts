@@ -145,7 +145,7 @@ export async function getProducts(filters: {
     .from("products")
     .select(
       `
-      id, seller_id, category_id, title, price, description, is_active, is_blocked, views_count, created_at, updated_at,
+      id, seller_id, category_id, title, price, discount_price, description, is_active, is_blocked, views_count, created_at, updated_at,
       categories!inner(name)
     `
     )
@@ -193,7 +193,7 @@ export async function findProductById(productId: string) {
     .from("products")
     .select(
       `
-      id, seller_id, category_id, title, price, description, is_active, is_blocked, views_count, created_at, updated_at,
+      id, seller_id, category_id, title, price, discount_price, description, is_active, is_blocked, views_count, created_at, updated_at,
       categories!inner(name)
     `
     )
@@ -214,7 +214,7 @@ export async function adminGetAllProducts() {
     .from("products")
     .select(
       `
-      id, seller_id, category_id, title, price, description, is_active, is_blocked, views_count, created_at, updated_at,
+      id, seller_id, category_id, title, price, discount_price, description, is_active, is_blocked, views_count, created_at, updated_at,
       categories!inner(name)
     `
     )
