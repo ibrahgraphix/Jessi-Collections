@@ -46,6 +46,7 @@ function formatDateShort(dateStr?: string | null) {
 export function ProductCard({ product, seller, onClick }: ProductCardProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   
   const images = product?.images || [];
   const hasMultipleImages = images.length > 1;
@@ -99,14 +100,31 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
     setIsZoomOpen(true);
   };
 
-  const handleNextZoom = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleNextZoom = () => {
     setZoomIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
-  const handlePrevZoom = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePrevZoom = () => {
     setZoomIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartX - touchEndX;
+
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        handleNextZoom();
+      } else {
+        handlePrevZoom();
+      }
+    }
+    setTouchStartX(null);
   };
 
   return (
@@ -235,14 +253,14 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           {hasMultipleImages && (
             <>
               <button
-                onClick={handlePrevZoom}
-                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
+                onClick={(e) => { e.stopPropagation(); handlePrevZoom(); }}
+                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
               >
                 <ChevronLeft className="w-8 h-8" />
               </button>
               <button
-                onClick={handleNextZoom}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
+                onClick={(e) => { e.stopPropagation(); handleNextZoom(); }}
+                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
               >
                 <ChevronRight className="w-8 h-8" />
               </button>
@@ -250,13 +268,15 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           )}
           
           <div 
-            className="max-w-[90vw] max-h-[85vh] overflow-hidden rounded-lg shadow-2xl relative"
+            className="max-w-[90vw] max-h-[85vh] overflow-hidden rounded-lg shadow-2xl relative touch-pan-y"
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
             <img 
               src={getOptimizedImageUrl(images[zoomIndex], "full")} 
               alt={title} 
-              className="w-full h-full object-contain cursor-zoom-out"
+              className="w-full h-full object-contain cursor-zoom-out select-none pointer-events-none"
               onClick={() => setIsZoomOpen(false)}
             />
           </div>
