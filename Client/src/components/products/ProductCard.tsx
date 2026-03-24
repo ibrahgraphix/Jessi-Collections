@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Eye } from "lucide-react";
+import { MapPin, Eye, X, ZoomIn } from "lucide-react";
 import { formatPrice } from "../../utils/helpers";
 interface ProductCardProps {
   product: {
@@ -44,6 +44,7 @@ function formatDateShort(dateStr?: string | null) {
   return `${day}/${month}/${year}`;
 }
 export function ProductCard({ product, seller, onClick }: ProductCardProps) {
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
   const firstImage = product?.images?.[0] || "/placeholder-image.jpg";
   const title = product?.title || "Untitled product";
   const priceNumber = Number(product?.price ?? 0);
@@ -79,95 +80,156 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
   const location = `${city}, ${street}`;
   const views = Math.max(0, Math.floor(Number(product?.views_count ?? 0)));
   const created = formatDateShort(product?.created_at);
-  const handleClick = () => onClick?.(product?.id);
+
+  const handleClick = (e: React.MouseEvent) => {
+    // If the click happened on the zoom modal, don't trigger card navigation
+    if (isZoomOpen) return;
+    onClick?.(product?.id);
+  };
+
+  const handleImageClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsZoomOpen(true);
+  };
 
   return (
-    <div
-      className="bg-[#0a0a0a] rounded-lg shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-      onClick={handleClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-    >
-      {/* Image */}
-      <div className="aspect-square overflow-hidden bg-[#050505]">
-        <img
-          src={firstImage}
-          alt={title}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = "/placeholder-image.jpg";
-          }}
-        />
-      </div>
-      {/* Content area */}
-      <div className="p-3">
-        <div className="flex items-start gap-3">
-          {/* Left: stacked info */}
-          <div className="flex-1 min-w-0">
-            {/* Product name - BOLD */}
-            <h3
-              className="font-bold text-white text-sm sm:text-base line-clamp-2 mb-1"
-              title={title}
-            >
-              {title}
-            </h3>
-            {/* Category */}
-            <div className="text-gray-400 mb-1 truncate" style={{ fontSize: "0.85rem" }}>
-              {product?.categories?.name || product?.category || ""}
-            </div>
-            {/* Price */}
-            <div className="flex flex-wrap items-baseline gap-2 mb-1">
-              {product?.discount_price && Number(product.discount_price) > 0 ? (
-                <>
+    <>
+      <div
+        className="relative group bg-[#0a0a0a] rounded-lg shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+        onClick={handleClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick?.(product?.id);
+          }
+        }}
+      >
+        {/* Image Container */}
+        <div className="relative aspect-square overflow-hidden bg-[#050505] group/img">
+          <img
+            src={firstImage}
+            alt={title}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/placeholder-image.jpg";
+            }}
+          />
+          
+          {/* Zoom Trigger Button - visible on hover */}
+          <button
+            onClick={handleImageClick}
+            className="absolute bottom-2 right-2 p-2 bg-black/60 rounded-full text-white opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-gold-500/80"
+            title="Zoom image"
+          >
+            <ZoomIn className="w-4 h-4" />
+          </button>
+
+          {/* Hidden Overlay to catch clicks on image area for zoom if preferred */}
+          <div 
+            className="absolute inset-0 z-[5]" 
+            onClick={handleImageClick}
+          />
+        </div>
+        {/* Content area */}
+        <div className="p-3 relative z-10 bg-[#0a0a0a]">
+          <div className="flex items-start gap-3">
+            {/* Left: stacked info */}
+            <div className="flex-1 min-w-0">
+              {/* Product name - BOLD */}
+              <h3
+                className="font-bold text-white text-sm sm:text-base line-clamp-2 mb-1"
+                title={title}
+              >
+                {title}
+              </h3>
+              {/* Category */}
+              <div className="text-gray-400 mb-1 truncate" style={{ fontSize: "0.85rem" }}>
+                {product?.categories?.name || product?.category || ""}
+              </div>
+              {/* Price */}
+              <div className="flex flex-wrap items-baseline gap-2 mb-1">
+                {product?.discount_price && Number(product.discount_price) > 0 ? (
+                  <>
+                    <div
+                      className="text-[#c5a059] font-bold"
+                      style={{ fontSize: "0.95rem" }}
+                    >
+                      {formatPrice(Number(product.discount_price))}
+                    </div>
+                    <div className="text-gray-500 line-through text-xs">
+                      {priceLabel}
+                    </div>
+                  </>
+                ) : (
                   <div
                     className="text-[#c5a059] font-bold"
                     style={{ fontSize: "0.95rem" }}
                   >
-                    {formatPrice(Number(product.discount_price))}
-                  </div>
-                  <div className="text-gray-500 line-through text-xs">
                     {priceLabel}
                   </div>
-                </>
-              ) : (
-                <div
-                  className="text-[#c5a059] font-bold"
-                  style={{ fontSize: "0.95rem" }}
-                >
-                  {priceLabel}
+                )}
+              </div>
+              {/* Discount Badge if applicable */}
+              {product?.discount_price && Number(product.discount_price) > 0 && (
+                <div className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm z-10">
+                  Sale
                 </div>
               )}
-            </div>
-            {/* Discount Badge if applicable */}
-            {product?.discount_price && Number(product.discount_price) > 0 && (
-              <div className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm z-10">
-                Sale
+              {/* Location with smaller icon */}
+              <div
+                className="flex items-center gap-1 text-gray-400 mb-1"
+                style={{ fontSize: "0.72rem" }}
+              >
+                <MapPin className="w-3 h-3 text-gray-400" />
+                <span className="truncate">{location}</span>
               </div>
-            )}
-            {/* Location with smaller icon */}
-            <div
-              className="flex items-center gap-1 text-gray-400 mb-1"
-              style={{ fontSize: "0.72rem" }}
-            >
-              <MapPin className="w-3 h-3 text-gray-400" />
-              <span className="truncate">{location}</span>
             </div>
-          </div>
-          {/* Right: views */}
-          <div className="flex-shrink-0 flex flex-col items-center justify-start ml-2 pt-1">
-            <div className="flex items-center gap-2 text-white">
-              <Eye className="w-4 h-4" />
-              <span className="text-sm font-medium">{views}</span>
+            {/* Right: views */}
+            <div className="flex-shrink-0 flex flex-col items-center justify-start ml-2 pt-1">
+              <div className="flex items-center gap-2 text-white">
+                <Eye className="w-4 h-4" />
+                <span className="text-sm font-medium">{views}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Zoom Modal Overlay */}
+      {isZoomOpen && (
+        <div 
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 animate-in fade-in duration-300"
+          onClick={() => setIsZoomOpen(false)}
+        >
+          <button 
+            className="absolute top-4 right-4 p-2 text-white/70 hover:text-white bg-white/10 rounded-full transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsZoomOpen(false);
+            }}
+          >
+            <X className="w-6 h-6" />
+          </button>
+          
+          <div 
+            className="max-w-[95vw] max-h-[90vh] overflow-hidden rounded-lg shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img 
+              src={firstImage} 
+              alt={title} 
+              className="w-full h-full object-contain cursor-zoom-out"
+              onClick={() => setIsZoomOpen(false)}
+            />
+          </div>
+
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-sm font-medium tracking-wide">
+            {title}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
