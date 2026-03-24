@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Eye, X, ZoomIn } from "lucide-react";
+import { MapPin, Eye, X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice, getOptimizedImageUrl } from "../../utils/helpers";
 interface ProductCardProps {
   product: {
@@ -45,9 +45,12 @@ function formatDateShort(dateStr?: string | null) {
 }
 export function ProductCard({ product, seller, onClick }: ProductCardProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const rawImage = product?.images?.[0] || "/placeholder-image.jpg";
+  const [zoomIndex, setZoomIndex] = useState(0);
+  
+  const images = product?.images || [];
+  const hasMultipleImages = images.length > 1;
+  const rawImage = images[0] || "/placeholder-image.jpg";
   const gridImage = getOptimizedImageUrl(rawImage, "thumbnail");
-  const fullImage = getOptimizedImageUrl(rawImage, "full");
   
   const title = product?.title || "Untitled product";
   const priceNumber = Number(product?.price ?? 0);
@@ -92,7 +95,18 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
 
   const handleImageClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setZoomIndex(0);
     setIsZoomOpen(true);
+  };
+
+  const handleNextZoom = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setZoomIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
+  const handlePrevZoom = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setZoomIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
   return (
@@ -124,7 +138,7 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           <button
             onClick={handleImageClick}
             className="absolute bottom-2 right-2 p-2 bg-black/60 rounded-full text-white opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-gold-500/80"
-            title="Zoom image"
+            title="Zoom gallery"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -206,8 +220,9 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 animate-in fade-in duration-300"
           onClick={() => setIsZoomOpen(false)}
         >
+          {/* Close Button */}
           <button 
-            className="absolute top-4 right-4 p-2 text-white/70 hover:text-white bg-white/10 rounded-full transition-colors"
+            className="absolute top-4 right-4 p-2 text-white/70 hover:text-white bg-white/10 rounded-full transition-colors z-[10000]"
             onClick={(e) => {
               e.stopPropagation();
               setIsZoomOpen(false);
@@ -215,21 +230,47 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           >
             <X className="w-6 h-6" />
           </button>
+
+          {/* Navigation Arrows */}
+          {hasMultipleImages && (
+            <>
+              <button
+                onClick={handlePrevZoom}
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
+              >
+                <ChevronLeft className="w-8 h-8" />
+              </button>
+              <button
+                onClick={handleNextZoom}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all z-[10000]"
+              >
+                <ChevronRight className="w-8 h-8" />
+              </button>
+            </>
+          )}
           
           <div 
-            className="max-w-[95vw] max-h-[90vh] overflow-hidden rounded-lg shadow-2xl"
+            className="max-w-[90vw] max-h-[85vh] overflow-hidden rounded-lg shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <img 
-              src={fullImage} 
+              src={getOptimizedImageUrl(images[zoomIndex], "full")} 
               alt={title} 
               className="w-full h-full object-contain cursor-zoom-out"
               onClick={() => setIsZoomOpen(false)}
             />
           </div>
 
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-sm font-medium tracking-wide">
-            {title}
+          {/* Footer Info */}
+          <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none">
+            <span className="text-white font-medium tracking-wide drop-shadow-lg">
+              {title}
+            </span>
+            {hasMultipleImages && (
+              <span className="text-white/60 text-sm bg-black/40 px-3 py-1 rounded-full">
+                {zoomIndex + 1} / {images.length}
+              </span>
+            )}
           </div>
         </div>
       )}
