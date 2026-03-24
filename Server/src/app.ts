@@ -12,7 +12,7 @@ dotenv.config();
 
 const app = express();
 
-const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000")
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000,https://jessi.co.tz,https://www.jessi.co.tz,https://jessicollections.vercel.app")
   .split(",")
   .map((s) => s.trim());
 
