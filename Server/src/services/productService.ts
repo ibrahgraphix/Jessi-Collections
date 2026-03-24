@@ -17,7 +17,7 @@ async function uploadToCloudinary(
     const uploadOptions = {
       folder: `jessi-collections/${folder}`,
       transformation: [
-        { width: 1000, height: 1000, crop: "fill", quality: "auto", fetch_format: "auto" },
+        { width: 1000, height: 1000, crop: "fill", quality: "auto:best", fetch_format: "auto" },
       ],
     };
 

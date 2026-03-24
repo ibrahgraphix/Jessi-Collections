@@ -72,8 +72,8 @@ export function getOptimizedImageUrl(
   if (!url) return "/placeholder-image.jpg";
   if (!url.includes("cloudinary.com")) return url;
 
-  const thumbnailPart = "w_500,h_500,c_fill,f_auto,q_auto";
-  const fullPart = "w_1000,h_1000,c_fill,f_auto,q_auto";
+  const thumbnailPart = "w_500,h_500,c_fill,f_auto,q_auto:best";
+  const fullPart = "w_1000,h_1000,c_fill,f_auto,q_auto:best";
   const selectedSize = size === "thumbnail" ? thumbnailPart : fullPart;
 
   // Cloudinary URL structure: .../upload/[transformations]/v123...
