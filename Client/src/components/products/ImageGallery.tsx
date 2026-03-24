@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getOptimizedImageUrl } from '../../utils/helpers';
 
 interface ImageGalleryProps {
   images: string[];
@@ -22,7 +23,7 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
       {/* Main Image */}
       <div className="relative aspect-square bg-[#050505] rounded-lg overflow-hidden">
         <img
-          src={images[currentIndex]}
+          src={getOptimizedImageUrl(images[currentIndex], 'full')}
           alt={`${productName} - Image ${currentIndex + 1}`}
           loading="lazy"
           className="w-full h-full object-cover"
@@ -63,7 +64,7 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
                 index === currentIndex ? 'border-gold-600' : 'border-transparent'
               }`}
             >
-              <img src={image} alt={`Thumbnail ${index + 1}`} loading="lazy" className="w-full h-full object-cover" />
+              <img src={getOptimizedImageUrl(image, 'thumbnail')} alt={`Thumbnail ${index + 1}`} loading="lazy" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>

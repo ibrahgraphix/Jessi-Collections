@@ -60,3 +60,43 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
     return false;
   }
 };
+
+/**
+ * Transforms a Cloudinary URL to request specific dimensions and optimization settings.
+ * Supported sizes: 'thumbnail' (500x500) and 'full' (1000x1000).
+ */
+export function getOptimizedImageUrl(
+  url: string | undefined | null,
+  size: "thumbnail" | "full" = "full"
+): string {
+  if (!url) return "/placeholder-image.jpg";
+  if (!url.includes("cloudinary.com")) return url;
+
+  const thumbnailPart = "w_500,h_500,c_fill,f_auto,q_auto";
+  const fullPart = "w_1000,h_1000,c_fill,f_auto,q_auto";
+  const selectedSize = size === "thumbnail" ? thumbnailPart : fullPart;
+
+  // Cloudinary URL structure: .../upload/[transformations]/v123...
+  const uploadSegment = "/upload/";
+  const uploadIndex = url.indexOf(uploadSegment);
+  if (uploadIndex === -1) return url;
+
+  const preUpload = url.substring(0, uploadIndex + uploadSegment.length);
+  const postUpload = url.substring(uploadIndex + uploadSegment.length);
+
+  // Check if there's already a transformation segment before the version (starts with 'v')
+  const segments = postUpload.split("/");
+  if (segments.length === 0) return url;
+
+  const firstSegment = segments[0];
+  const isVersion = /^v\d+$/.test(firstSegment);
+
+  if (isVersion) {
+    // No transformation existing, insert ours
+    return `${preUpload}${selectedSize}/${postUpload}`;
+  } else {
+    // Replace existing transformation with ours
+    const restOfUrl = segments.slice(1).join("/");
+    return `${preUpload}${selectedSize}/${restOfUrl}`;
+  }
+}

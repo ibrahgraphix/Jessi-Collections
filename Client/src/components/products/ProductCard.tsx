@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Eye, X, ZoomIn } from "lucide-react";
-import { formatPrice } from "../../utils/helpers";
+import { formatPrice, getOptimizedImageUrl } from "../../utils/helpers";
 interface ProductCardProps {
   product: {
     id?: string | number;
@@ -45,7 +45,10 @@ function formatDateShort(dateStr?: string | null) {
 }
 export function ProductCard({ product, seller, onClick }: ProductCardProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const firstImage = product?.images?.[0] || "/placeholder-image.jpg";
+  const rawImage = product?.images?.[0] || "/placeholder-image.jpg";
+  const gridImage = getOptimizedImageUrl(rawImage, "thumbnail");
+  const fullImage = getOptimizedImageUrl(rawImage, "full");
+  
   const title = product?.title || "Untitled product";
   const priceNumber = Number(product?.price ?? 0);
   const priceLabel = formatPrice(Number.isNaN(priceNumber) ? 0 : priceNumber);
@@ -109,7 +112,7 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden bg-[#050505] group/img">
           <img
-            src={firstImage}
+            src={gridImage}
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
             onError={(e) => {
@@ -218,7 +221,7 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <img 
-              src={firstImage} 
+              src={fullImage} 
               alt={title} 
               className="w-full h-full object-contain cursor-zoom-out"
               onClick={() => setIsZoomOpen(false)}
