@@ -49,7 +49,7 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
         <img
           src={getOptimizedImageUrl(images[currentIndex], 'full')}
           alt={`${productName} - Image ${currentIndex + 1}`}
-          loading="lazy"
+          loading="eager"
           className="w-full h-full object-cover select-none pointer-events-none"
         />
 

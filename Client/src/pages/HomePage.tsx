@@ -144,12 +144,13 @@ export function HomePage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredProducts.map((product) => (
+            {filteredProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 seller={getSeller(product)}
                 onClick={() => handleProductClick(product.id)}
+                loading={index < 8 ? "eager" : "lazy"}
               />
             ))}
           </div>

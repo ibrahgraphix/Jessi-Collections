@@ -277,11 +277,12 @@ export function SellerShopPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <ProductCard
                   key={product.id ?? product._id ?? JSON.stringify(product)}
                   product={product}
                   onClick={() => handleProductClick(product.id)}
+                  loading={index < 8 ? "eager" : "lazy"}
                   seller={
                     product.seller ?? {
                       id: normalizedSeller.id,

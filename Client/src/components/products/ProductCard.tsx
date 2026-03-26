@@ -33,6 +33,7 @@ interface ProductCardProps {
     [key: string]: any;
   } | null;
   onClick?: (id: string | number | undefined) => void;
+  loading?: "lazy" | "eager";
 }
 function formatDateShort(dateStr?: string | null) {
   if (!dateStr) return "";
@@ -43,7 +44,7 @@ function formatDateShort(dateStr?: string | null) {
   const year = d.getFullYear();
   return `${day}/${month}/${year}`;
 }
-export function ProductCard({ product, seller, onClick }: ProductCardProps) {
+export function ProductCard({ product, seller, onClick, loading }: ProductCardProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -146,6 +147,7 @@ export function ProductCard({ product, seller, onClick }: ProductCardProps) {
           <img
             src={gridImage}
             alt={title}
+            loading={loading || "lazy"}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
             onError={(e) => {
               (e.target as HTMLImageElement).src = "/placeholder-image.jpg";
