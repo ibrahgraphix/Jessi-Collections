@@ -93,6 +93,53 @@ export function ProductDetailPage() {
     }
   }, [product?.id, id]);
 
+  // Update meta tags for social sharing
+  useEffect(() => {
+    if (!product) return;
+
+    const title = product.title || "Jessi Collections";
+    const description = product.description?.substring(0, 160) || "Check out this product on Jessi Collections";
+    const firstImageUrl = product.images && product.images.length > 0 
+      ? getOptimizedImageUrl(product.images[0], "full") 
+      : `${window.location.origin}/logo.jpg`;
+    const url = window.location.href;
+
+    // Update standard meta tags
+    document.title = `${title} | Jessi Collections`;
+
+    // Update Open Graph tags
+    const updateMetaTag = (property: string, content: string, attr = "property") => {
+      let element = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attr, property);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", content);
+    };
+
+    updateMetaTag("og:title", title);
+    updateMetaTag("og:description", description);
+    updateMetaTag("og:image", firstImageUrl);
+    updateMetaTag("og:url", url);
+    updateMetaTag("og:site_name", "Jessi Collections");
+
+    // Update Twitter tags
+    updateMetaTag("twitter:title", title, "name");
+    updateMetaTag("twitter:description", description, "name");
+    updateMetaTag("twitter:image", firstImageUrl, "name");
+
+    // Optional: add a canonical link
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", url);
+
+  }, [product]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#050505] flex items-center justify-center">
