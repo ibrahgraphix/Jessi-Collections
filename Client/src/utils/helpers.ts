@@ -63,7 +63,7 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 
 /**
  * Transforms a Cloudinary URL to request specific dimensions and optimization settings.
- * Supported sizes: 'thumbnail' (500x500) and 'full' (1000x1000).
+ * Supported sizes: 'thumbnail' (400x400) and 'full' (1000x1000).
  */
 export function getOptimizedImageUrl(
   url: string | undefined | null,
@@ -72,7 +72,7 @@ export function getOptimizedImageUrl(
   if (!url) return "/placeholder-image.jpg";
   if (!url.includes("cloudinary.com")) return url;
 
-  const thumbnailPart = "w_500,h_500,c_fill,f_auto,q_auto:eco";
+  const thumbnailPart = "w_400,h_400,c_fill,f_auto,q_auto:eco";
   const fullPart = "w_1000,h_1000,c_fill,f_auto,q_auto";
   const selectedSize = size === "thumbnail" ? thumbnailPart : fullPart;
 
