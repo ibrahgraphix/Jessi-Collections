@@ -8,6 +8,7 @@ import {
   updateSellerProduct,
   fetchProduct,
 } from "../services/api";
+import { getOptimizedImageUrl } from "../utils/helpers";
 
 export function AddEditProduct() {
   const navigate = useNavigate();
@@ -428,7 +429,7 @@ export function AddEditProduct() {
                       className="relative aspect-square rounded-lg overflow-hidden bg-[#050505]"
                     >
                       <img
-                        src={url}
+                        src={getOptimizedImageUrl(url, "thumbnail")}
                         alt={`Product image ${index + 1}`}
                         className="w-full h-full object-cover"
                         onError={(e) => {

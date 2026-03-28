@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Header } from "../components/layout/Header";
 import { BottomNav } from "../components/layout/BottomNav";
-import { formatPrice, formatDate } from "../utils/helpers";
+import { formatPrice, formatDate, getOptimizedImageUrl } from "../utils/helpers";
 import {
   getSeller,
   fetchSellerProducts,
@@ -267,11 +267,12 @@ export function SellerDashboard() {
                   {/* Product Image */}
                   <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-[#050505] relative">
                     <img
-                      src={
+                      src={getOptimizedImageUrl(
                         product.images && product.images.length
                           ? product.images[0]
-                          : "/placeholder.png"
-                      }
+                          : "/placeholder.png",
+                        "thumbnail"
+                      )}
                       alt={product.name}
                       loading="lazy"
                       className="w-full h-full object-cover"

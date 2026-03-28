@@ -1,5 +1,6 @@
 import { X, Minus, Plus, Trash2 } from 'lucide-react';
 import { CartItem } from '../types';
+import { getOptimizedImageUrl } from '../utils/helpers';
 
 interface CartProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ export function Cart({ isOpen, onClose, items, onUpdateQuantity, onRemoveItem }:
               {items.map((item) => (
                 <div key={item.product.id} className="flex gap-4 bg-[#050505] rounded-lg p-3">
                   <img
-                    src={item.product.image}
+                    src={getOptimizedImageUrl(item.product.image, "thumbnail")}
                     alt={item.product.name}
                     className="w-20 h-20 object-cover rounded-lg"
                   />
