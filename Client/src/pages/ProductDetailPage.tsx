@@ -11,6 +11,7 @@ import {
   shareViaWhatsApp,
   copyToClipboard,
   generateShareText,
+  getOptimizedImageUrl,
 } from "../utils/helpers";
 import { fetchProduct, incrementProductView } from "../services/api";
 
