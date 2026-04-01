@@ -22,6 +22,11 @@ export default async function handler(req, res) {
       let imageUrl = `${baseUrl}/logo.jpg`;
       if (product.images && product.images.length > 0) {
         let rawUrl = product.images[0];
+        // Ensure https
+        if (rawUrl.startsWith('http://')) {
+          rawUrl = rawUrl.replace('http://', 'https://');
+        }
+        
         if (rawUrl.includes("cloudinary.com")) {
           const uploadSegment = "/upload/";
           const uploadIndex = rawUrl.indexOf(uploadSegment);
@@ -31,7 +36,8 @@ export default async function handler(req, res) {
             const segments = postUpload.split("/");
             if (segments.length > 0) {
               const isVersion = /^v\d+$/.test(segments[0]);
-              const transformation = "w_1000,h_1000,c_fill,f_auto,q_auto";
+              // Use w_600,h_600 for optimal WhatsApp preview size (<300KB) and force f_jpg
+              const transformation = "w_600,h_600,c_fill,f_jpg,q_auto";
               if (isVersion) {
                 imageUrl = `${preUpload}${transformation}/${postUpload}`;
               } else {
@@ -40,6 +46,8 @@ export default async function handler(req, res) {
               }
             }
           }
+        } else {
+          imageUrl = rawUrl;
         }
       }
 
@@ -47,7 +55,7 @@ export default async function handler(req, res) {
       html = html.replace(/<title>.*?<\/title>/, `<title>${title} | Jessi Collections</title>`);
       html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`);
       html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${description}" />`);
-      html = html.replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${imageUrl}" />`);
+      html = html.replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${imageUrl}" />\n    <meta property="og:image:width" content="600" />\n    <meta property="og:image:height" content="600" />\n    <meta property="og:image:type" content="image/jpeg" />`);
       html = html.replace(/<meta property="twitter:title" content="[^"]*"\s*\/?>/, `<meta property="twitter:title" content="${title}" />`);
       html = html.replace(/<meta property="twitter:description" content="[^"]*"\s*\/?>/, `<meta property="twitter:description" content="${description}" />`);
       html = html.replace(/<meta property="twitter:image" content="[^"]*"\s*\/?>/, `<meta property="twitter:image" content="${imageUrl}" />`);

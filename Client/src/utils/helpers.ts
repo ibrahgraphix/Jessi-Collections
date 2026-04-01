@@ -31,7 +31,7 @@ export const generateWhatsAppLink = (
     
   const message = isGeneral
     ? `Habari! Nahitaji kufahamu zaidi kuhusu duka lako: ${url}`
-    : `Habari! Napendezwa na bidhaa yako: ${productName}. Unaweza kuipata hapa: ${url}`;
+    : `ningependa kupata taarifa zaidi kuhus hii bidhaa. Naipataje?\n\n${url}`;
     
   const encodedMessage = encodeURIComponent(message);
   return `https://wa.me/${phoneNumber.replace(/[^0-9]/g, '')}?text=${encodedMessage}`;
@@ -43,7 +43,7 @@ export const generateCallLink = (phoneNumber: string): string => {
 
 export const generateShareText = (productName: string, productId: string): string => {
   const url = `${window.location.origin}/product/${productId}`;
-  return `Check out this product: ${productName}\n${url}`;
+  return `ningependa kupata taarifa zaidi kuhus hii bidhaa. Naipataje?\n\n${url}`;
 };
 
 export const shareViaWhatsApp = (productName: string, productId: string): void => {
