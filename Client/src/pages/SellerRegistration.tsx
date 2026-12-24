@@ -1,7 +1,7 @@
 // src/pages/SellerRegistration.tsx
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Store } from "lucide-react";
+import { ArrowLeft, Store, AlertCircle } from "lucide-react";
 import {
   completeSellerRegistration,
   getSeller,
@@ -12,6 +12,7 @@ import {
 export function SellerRegistration() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     phoneNumber: "",
     whatsappNumber: "",
@@ -45,6 +46,7 @@ export function SellerRegistration() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
 
     // minimal client-side validation (required fields)
     if (
@@ -53,7 +55,7 @@ export function SellerRegistration() {
       !formData.city ||
       !formData.street
     ) {
-      alert("Please fill all required fields.");
+      setError("Please fill all required fields.");
       return;
     }
 
@@ -81,7 +83,7 @@ export function SellerRegistration() {
       navigate("/seller/dashboard");
     } catch (err: any) {
       console.error("Registering seller:", err);
-      alert(err?.message || "Registration failed. Try again.");
+      setError(err?.message || "Registration failed. Try again.");
     } finally {
       setLoading(false);
     }
@@ -98,32 +100,37 @@ export function SellerRegistration() {
     });
   };
 
+  const inputClass =
+    "w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
+
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen bg-blush">
       {/* Header */}
-      <header className="bg-[#0a0a0a] shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              to="/"
-              className="p-2 hover:bg-[#050505] rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-6 h-6" />
-            </Link>
-            <span className="text-white">Seller Registration</span>
-            <div className="w-10" />
-          </div>
+      <header className="sticky top-0 z-40 bg-plum">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="hidden sm:inline">Back</span>
+          </Link>
+          <span className="font-display text-sm font-semibold text-white sm:text-base">
+            Set up your shop
+          </span>
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Welcome */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-gold-500 to-gold-700 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Store className="w-8 h-8 text-zinc-100" />
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-raspberry shadow-lg shadow-raspberry/25">
+            <Store className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-white mb-2">Start Selling Today</h1>
-          <p className="text-white">
+          <h1 className="font-display text-2xl font-bold text-plum">
+            Start selling today
+          </h1>
+          <p className="mt-1 text-sm text-ink-soft">
             Create your shop and reach thousands of buyers
           </p>
         </div>
@@ -131,97 +138,118 @@ export function SellerRegistration() {
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="bg-[#0a0a0a] rounded-lg shadow-sm p-6 space-y-6"
+          className="space-y-6 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8"
         >
+          {error && (
+            <div className="flex items-start gap-2 rounded-xl bg-raspberry-soft px-4 py-3 text-sm text-raspberry-dark">
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           {/* Contact Information */}
           <div>
-            <h2 className="text-white mb-4">Contact Information</h2>
+            <h2 className="mb-4 font-display text-lg font-semibold text-plum">
+              Contact information
+            </h2>
             <div className="space-y-4">
               <div>
                 <label
                   htmlFor="phoneNumber"
-                  className="block text-white mb-2"
+                  className="mb-1.5 block text-sm font-medium text-ink"
                 >
-                  Phone Number *
+                  Phone number
                 </label>
                 <input
                   type="tel"
                   id="phoneNumber"
                   name="phoneNumber"
                   required
-                  placeholder="+255712345678"
+                  placeholder="+255 7XX XXX XXX"
                   value={formData.phoneNumber}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="whatsappNumber"
-                  className="block text-white mb-2"
+                  className="mb-1.5 block text-sm font-medium text-ink"
                 >
-                  WhatsApp Number *
+                  WhatsApp number
                 </label>
                 <input
                   type="tel"
                   id="whatsappNumber"
                   name="whatsappNumber"
                   required
-                  placeholder="+255712345678"
+                  placeholder="+255 7XX XXX XXX"
                   value={formData.whatsappNumber}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
           {/* Shop Information */}
-          <div>
-            <h2 className="text-white mb-4">Shop Information</h2>
+          <div className="border-t border-line pt-6">
+            <h2 className="mb-4 font-display text-lg font-semibold text-plum">
+              Shop information
+            </h2>
             <div className="space-y-4">
               <div>
-                <label htmlFor="shopName" className="block text-white mb-2">
-                  Shop Name *
+                <label
+                  htmlFor="shopName"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Shop name
                 </label>
                 <input
                   type="text"
                   id="shopName"
                   name="shopName"
                   required
-                  placeholder="e.g., TechHub Store"
+                  placeholder="e.g. Amani Fashion House"
                   value={formData.shopName}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="bio" className="block text-white mb-2">
-                  Short Bio *
+                <label
+                  htmlFor="bio"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Short bio
                 </label>
                 <textarea
                   id="bio"
                   name="bio"
-                  required
                   rows={3}
                   placeholder="Tell buyers about your shop..."
                   value={formData.bio}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 resize-none"
+                  className={`${inputClass} resize-none`}
                 />
               </div>
             </div>
           </div>
 
           {/* Location */}
-          <div>
-            <h2 className="text-white mb-4">Location</h2>
+          <div className="border-t border-line pt-6">
+            <h2 className="mb-4 font-display text-lg font-semibold text-plum">
+              Location
+            </h2>
             <div className="space-y-4">
               <div>
-                <label htmlFor="region" className="block text-white mb-2">
-                  Region *
+                <label
+                  htmlFor="region"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Region
                 </label>
                 <select
                   id="region"
@@ -229,9 +257,9 @@ export function SellerRegistration() {
                   required
                   value={formData.region}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 >
-                  <option value="">Select Region</option>
+                  <option value="">Select region</option>
                   <option value="Dar es Salaam">Dar es Salaam</option>
                   <option value="Arusha">Arusha</option>
                   <option value="Mwanza">Mwanza</option>
@@ -241,34 +269,40 @@ export function SellerRegistration() {
               </div>
 
               <div>
-                <label htmlFor="city" className="block text-white mb-2">
-                  City/District *
+                <label
+                  htmlFor="city"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  City / district
                 </label>
                 <input
                   type="text"
                   id="city"
                   name="city"
                   required
-                  placeholder="e.g., Kinondoni"
+                  placeholder="e.g. Kinondoni"
                   value={formData.city}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="street" className="block text-white mb-2">
-                  Street/Area *
+                <label
+                  htmlFor="street"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Street / area
                 </label>
                 <input
                   type="text"
                   id="street"
                   name="street"
                   required
-                  placeholder="e.g., Mwenge"
+                  placeholder="e.g. Mwenge"
                   value={formData.street}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -278,9 +312,9 @@ export function SellerRegistration() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-4 py-3 bg-gold-600 text-[#1e1e1e] rounded-lg hover:bg-gold-700 transition-colors disabled:opacity-60"
+            className="w-full rounded-xl bg-raspberry px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-raspberry-dark disabled:opacity-60"
           >
-            {loading ? "Creating shop..." : "Create Shop"}
+            {loading ? "Creating shop..." : "Create shop"}
           </button>
         </form>
       </main>

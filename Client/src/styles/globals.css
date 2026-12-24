@@ -77,6 +77,27 @@
 }
 
 @theme inline {
+  /* ---- Jessi Collections brand palette ---- */
+  --color-plum: #2a0f2e;
+  --color-plum-deep: #1d0a20;
+  --color-plum-soft: #3d1840;
+  --color-raspberry: #c2185b;
+  --color-raspberry-dark: #9e1247;
+  --color-raspberry-soft: #fbe4ef;
+  --color-marigold: #ffb020;
+  --color-marigold-dark: #e09a00;
+  --color-blush: #fbf1f5;
+  --color-ink: #1f1720;
+  --color-ink-soft: #6b5f6b;
+  --color-line: #ecdfe7;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #1eb856;
+
+  /* ---- Typography ---- */
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+
+  /* ---- Legacy gold scale (kept until all screens are migrated) ---- */
   --color-gold-50: #fdfaf6;
   --color-gold-100: #f8ebd5;
   --color-gold-200: #efd5aa;
@@ -128,15 +149,60 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@layer utilities {
+  .animate-slide-in-right {
+    animation: slide-in-right 0.25s ease-out;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
+  html {
+    font-family: var(--font-sans);
+  }
+
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-raspberry);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

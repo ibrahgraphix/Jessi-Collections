@@ -37,6 +37,19 @@ export const generateWhatsAppLink = (
   return `https://wa.me/${phoneNumber.replace(/[^0-9]/g, '')}?text=${encodedMessage}`;
 };
 
+/**
+ * WhatsApp link for a specific product — message names the product and links to it.
+ */
+export const generateProductWhatsAppLink = (
+  phoneNumber: string,
+  productName: string,
+  productId: string
+): string => {
+  const url = `${window.location.origin}/product/${productId}`;
+  const message = `Habari! Nina nia ya kununua "${productName}". Naipataje?\n\n${url}`;
+  return `https://wa.me/${phoneNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(message)}`;
+};
+
 export const generateCallLink = (phoneNumber: string): string => {
   return `tel:${phoneNumber}`;
 };

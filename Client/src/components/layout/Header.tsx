@@ -1,8 +1,7 @@
-import { Search, Menu, Store, LogIn, UserPlus } from "lucide-react";
+import { Search, Menu, LogIn, UserPlus, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { MobileMenu } from "./MobileMenu";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/authContext";
 
 interface HeaderProps {
@@ -29,28 +28,35 @@ export function Header({
 
   return (
     <>
-      <header className="bg-[#0a0a0a] shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <header className="sticky top-0 z-40 bg-plum text-white shadow-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-3">
             {/* Logo or Title */}
             {title ? (
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <Link
                   to="/"
-                  className="p-2 hover:bg-[#050505] rounded-lg transition-colors"
+                  className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  aria-label="Back to home"
                 >
-                  <ArrowLeft className="w-6 h-6 text-white" />
+                  <ArrowLeft className="h-6 w-6" />
                 </Link>
-                <div className="text-white font-medium text-lg">{title}</div>
+                <div className="font-display text-lg font-semibold">{title}</div>
               </div>
             ) : (
-              <Link to="/" className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-gold-500 to-gold-700 rounded-lg flex items-center justify-center">
-                  <Store className="w-6 h-6 text-black" />
-                </div>
-                <div className="flex flex-col">
-                  <div className="text-white text-sm sm:text-base font-semibold">Jessi Collections</div>
-                  <div className="text-[10px] sm:text-xs text-gray-400">Lets talk about fashion</div>
+              <Link to="/" className="flex items-center gap-2.5">
+                <img
+                  src="/logo.png"
+                  alt="Jessi Collections"
+                  className="h-10 w-10 rounded-xl object-cover"
+                />
+                <div className="flex flex-col leading-tight">
+                  <span className="font-display text-base font-bold tracking-tight sm:text-lg">
+                    Jessi Collections
+                  </span>
+                  <span className="hidden text-[11px] text-white/60 sm:block">
+                    Let&apos;s talk about fashion
+                  </span>
                 </div>
               </Link>
             )}
@@ -61,40 +67,43 @@ export function Header({
                 <>
                   <Link
                     to="/login"
-                    className="hidden sm:flex items-center gap-2 px-4 py-2 text-white hover:bg-[#050505] rounded-lg transition-colors"
+                    className="hidden items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white sm:flex"
                   >
-                    <LogIn className="w-4 h-4" />
+                    <LogIn className="h-4 w-4" />
                     <span>Login</span>
                   </Link>
                   <Link
                     to="/signup"
-                    className="hidden sm:flex items-center gap-2 px-4 py-2 bg-gold-600 text-black hover:bg-gold-700 rounded-lg transition-colors"
+                    className="hidden items-center gap-2 rounded-lg bg-raspberry px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-raspberry-dark sm:flex"
                   >
-                    <UserPlus className="w-4 h-4" />
-                    <span>Sign Up</span>
+                    <UserPlus className="h-4 w-4" />
+                    <span>Sign up</span>
                   </Link>
                   {/* Mobile Auth Buttons */}
                   <Link
                     to="/login"
-                    className="sm:hidden p-2 hover:bg-[#050505] rounded-lg transition-colors"
+                    className="rounded-lg p-2 text-white/90 transition-colors hover:bg-white/10 sm:hidden"
                     title="Login"
+                    aria-label="Login"
                   >
-                    <LogIn className="w-5 h-5 text-white" />
+                    <LogIn className="h-5 w-5" />
                   </Link>
                   <Link
                     to="/signup"
-                    className="sm:hidden p-2 bg-gold-600 text-black hover:bg-gold-700 rounded-lg transition-colors"
-                    title="Sign Up"
+                    className="rounded-lg bg-raspberry p-2 text-white transition-colors hover:bg-raspberry-dark sm:hidden"
+                    title="Sign up"
+                    aria-label="Sign up"
                   >
-                    <UserPlus className="w-5 h-5" />
+                    <UserPlus className="h-5 w-5" />
                   </Link>
                 </>
               )}
               <button
                 onClick={() => setIsMenuOpen(true)}
-                className="p-2 hover:bg-[#050505] rounded-lg transition-colors"
+                className="rounded-lg p-2 text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label="Open menu"
               >
-                <Menu className="w-6 h-6 text-gold-500" />
+                <Menu className="h-6 w-6" />
               </button>
             </div>
           </div>
@@ -103,13 +112,13 @@ export function Header({
           {showSearch && onSearchChange && (
             <div className="pb-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
                 <input
                   type="text"
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent"
+                  className="w-full rounded-full border border-white/15 bg-white/10 py-2.5 pl-10 pr-4 text-white placeholder-white/50 backdrop-blur-sm transition-colors focus:border-raspberry focus:bg-white/15 focus:outline-none"
                 />
               </div>
             </div>

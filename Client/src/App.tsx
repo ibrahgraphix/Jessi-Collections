@@ -10,12 +10,14 @@ import { AdminDashboard } from "./pages/AdminDashboard";
 import { LoginPage } from "./pages/LoginPage";
 import { SignupPage } from "./pages/SignupPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ScrollRestore } from "./components/ScrollRestore";
 import { TermsOfService } from "./pages/TermsOfService";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
 
 export default function App() {
   return (
     <Router>
+      <ScrollRestore />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<HomePage />} />

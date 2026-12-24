@@ -15,7 +15,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return <div className="p-4 text-center text-white">Loading...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-blush">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-raspberry" />
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

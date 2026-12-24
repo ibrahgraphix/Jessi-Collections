@@ -11,12 +11,14 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
+  const list = images.length > 0 ? images : ['/placeholder-image.jpg'];
+
   const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? list.length - 1 : prev - 1));
   };
 
   const goToNext = () => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) => (prev === list.length - 1 ? 0 : prev + 1));
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -41,54 +43,66 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
   return (
     <div className="space-y-3">
       {/* Main Image */}
-      <div 
-        className="relative aspect-square bg-[#050505] rounded-lg overflow-hidden touch-pan-y"
+      <div
+        className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-blush"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <img
-          src={getOptimizedImageUrl(images[currentIndex], 'full')}
+          src={getOptimizedImageUrl(list[currentIndex], 'full')}
           alt={`${productName} - Image ${currentIndex + 1}`}
           loading="eager"
-          className="w-full h-full object-cover select-none pointer-events-none"
+          className="h-full w-full select-none object-cover"
         />
 
         {/* Navigation Arrows (Desktop) */}
-        {images.length > 1 && (
+        {list.length > 1 && (
           <>
             <button
               onClick={goToPrevious}
-              className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#0a0a0a]/80 rounded-full items-center justify-center hover:bg-[#0a0a0a] transition-colors"
+              className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-md transition-colors hover:bg-white sm:flex"
+              aria-label="Previous image"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={goToNext}
-              className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#0a0a0a]/80 rounded-full items-center justify-center hover:bg-[#0a0a0a] transition-colors"
+              className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-md transition-colors hover:bg-white sm:flex"
+              aria-label="Next image"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="h-5 w-5" />
             </button>
           </>
         )}
 
         {/* Image Counter */}
-        <div className="absolute bottom-2 right-2 px-2 py-1 bg-[#1e1e1e]/60 text-zinc-100 text-xs rounded">
-          {currentIndex + 1} / {images.length}
-        </div>
+        {list.length > 1 && (
+          <div className="absolute bottom-3 right-3 rounded-full bg-plum/70 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+            {currentIndex + 1} / {list.length}
+          </div>
+        )}
       </div>
 
       {/* Thumbnails */}
-      {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-2">
-          {images.map((image, index) => (
+      {list.length > 1 && (
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+          {list.map((image, index) => (
             <button
               key={index}
               onClick={() => setCurrentIndex(index)}
-              className={`aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
-                index === currentIndex ? 'border-gold-600' : 'border-transparent'
+              className={`aspect-[4/5] overflow-hidden rounded-lg border-2 transition-colors ${
+                index === currentIndex
+                  ? 'border-raspberry'
+                  : 'border-transparent hover:border-line'
               }`}
+              aria-label={`View image ${index + 1}`}
             >
-              <img src={getOptimizedImageUrl(image, 'thumbnail')} alt={`Thumbnail ${index + 1}`} loading="lazy" className="w-full h-full object-cover" />
+              <img
+                src={getOptimizedImageUrl(image, 'thumbnail')}
+                alt={`Thumbnail ${index + 1}`}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>

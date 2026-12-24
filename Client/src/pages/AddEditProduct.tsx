@@ -1,7 +1,7 @@
 // AddEdit.tsx
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Upload, X } from "lucide-react";
+import { ArrowLeft, Upload, X, ImagePlus, AlertCircle } from "lucide-react";
 import { CATEGORIES } from "../data/mockData";
 import {
   addSellerProduct,
@@ -18,9 +18,8 @@ export function AddEditProduct() {
   const [formData, setFormData] = useState({
     name: "",
     price: "",
-    discountPrice: "",
     description: "",
-    category: CATEGORIES.find((c) => c !== "All") || "Phones",
+    category: CATEGORIES.find((c) => c !== "All") || "Suit",
     isActive: true,
   });
   // image URLs pasted by user or existing
@@ -33,9 +32,10 @@ export function AddEditProduct() {
   const [imageMode, setImageMode] = useState<"upload" | "url">("url");
   // drag state for dropzone styling
   const [isDragging, setIsDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   // file input ref so we can open file dialog programmatically
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const MAX_FILES = 3;
+  const MAX_FILES = 2; // backend accepts at most 2 images per product
   const MAX_FILE_SIZE_BYTES = 500 * 1024; // 500KB per file
   // create previews whenever files change. revoke old previews to avoid leaks.
   useEffect(() => {
@@ -69,12 +69,11 @@ export function AddEditProduct() {
           setFormData({
             name: product.title || "",
             price: product.price ? String(product.price) : "",
-            discountPrice: product.discount_price ? String(product.discount_price) : "",
             description: product.description || "",
             category:
               product.categories?.name ||
               CATEGORIES.find((c) => c !== "All") ||
-              "Phones",
+              "Suit",
             isActive: product.is_active ?? true,
           });
           setImageUrls(product.images || []);
@@ -89,15 +88,15 @@ export function AddEditProduct() {
   }, [id, isEditing, navigate]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     if (imageUrls.length + files.length === 0) {
-      alert("Please add at least one product image (upload or paste URL)");
+      setError("Please add at least one product image (upload or paste URL)");
       return;
     }
     try {
       const payload = {
         title: formData.name,
         price: Number(formData.price),
-        discount_price: formData.discountPrice ? Number(formData.discountPrice) : undefined,
         description: formData.description,
         category: formData.category,
         isActive: formData.isActive ?? true, // Ensure active by default
@@ -114,7 +113,7 @@ export function AddEditProduct() {
       navigate("/seller/dashboard");
     } catch (err: any) {
       console.error("Add/Edit product error", err);
-      alert(err?.message || "Failed to save product");
+      setError(err?.message || "Failed to save product");
     }
   };
   const handleChange = (
@@ -133,11 +132,12 @@ export function AddEditProduct() {
     if (!newImageUrl.trim()) return;
     const currentTotal = imageUrls.length + files.length;
     if (currentTotal >= MAX_FILES) {
-      alert(`Maximum ${MAX_FILES} images reached. Remove some to add new.`);
+      setError(`Maximum ${MAX_FILES} images allowed. Remove some to add new.`);
       return;
     }
     setImageUrls([...imageUrls, newImageUrl.trim()]);
     setNewImageUrl("");
+    setError(null);
   };
   const removeImage = (index: number) => {
     setImageUrls(imageUrls.filter((_, i) => i !== index));
@@ -147,7 +147,7 @@ export function AddEditProduct() {
     const arr = Array.from(selectedFiles);
     const currentTotal = imageUrls.length + files.length;
     if (currentTotal >= MAX_FILES) {
-      alert(`Maximum ${MAX_FILES} images reached. Remove some to add new.`);
+      setError(`Maximum ${MAX_FILES} images allowed. Remove some to add new.`);
       return;
     }
     const remainingSlots = MAX_FILES - currentTotal;
@@ -167,6 +167,7 @@ export function AddEditProduct() {
     }
     if (accepted.length === 0) return;
     setFiles((prev) => [...prev, ...accepted]);
+    setError(null);
     // reset input value so same file can be selected again if needed
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -212,50 +213,61 @@ export function AddEditProduct() {
     }, 0);
   }
   const remainingSlots = MAX_FILES - (imageUrls.length + files.length);
+
+  const inputClass =
+    "w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
+
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen bg-blush">
       {/* Header */}
-      <header className="bg-[#0a0a0a] shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              to="/seller/dashboard"
-              className="p-2 hover:bg-[#050505] rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-6 h-6" />
-            </Link>
-            <span className="text-white">
-              {isEditing ? "Edit Product" : "Add Product"}
-            </span>
-            <div className="w-10"></div>
-          </div>
+      <header className="sticky top-0 z-40 bg-plum">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/seller/dashboard"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="hidden sm:inline">Dashboard</span>
+          </Link>
+          <span className="font-display text-sm font-semibold text-white sm:text-base">
+            {isEditing ? "Edit product" : "Add product"}
+          </span>
         </div>
       </header>
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
         <form
           onSubmit={handleSubmit}
-          className="bg-[#0a0a0a] rounded-lg shadow-sm p-6 space-y-6"
+          className="space-y-6 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8"
         >
+          {error && (
+            <div className="flex items-start gap-2 rounded-xl bg-raspberry-soft px-4 py-3 text-sm text-raspberry-dark">
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           {/* Product Name */}
           <div>
-            <label htmlFor="name" className="block text-white mb-2">
-              Product Name *
+            <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink">
+              Product name <span className="text-raspberry">*</span>
             </label>
             <input
               type="text"
               id="name"
               name="name"
               required
-              placeholder="e.g., iPhone 13 Pro"
+              placeholder="e.g. Kitenge two-piece set"
               value={formData.name}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+              className={inputClass}
             />
           </div>
+
           {/* Price */}
           <div>
-            <label htmlFor="price" className="block text-white mb-2">
-              Price (TZS) *
+            <label htmlFor="price" className="mb-1.5 block text-sm font-medium text-ink">
+              Price (TZS) <span className="text-raspberry">*</span>
             </label>
             <input
               type="number"
@@ -267,30 +279,14 @@ export function AddEditProduct() {
               placeholder="0"
               value={formData.price}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+              className={inputClass}
             />
           </div>
-          {/* Discount Price */}
-          <div>
-            <label htmlFor="discountPrice" className="block text-white mb-2">
-              Discount Price (TZS) - Optional
-            </label>
-            <input
-              type="number"
-              id="discountPrice"
-              name="discountPrice"
-              min="0"
-              step="1000"
-              placeholder="Leave empty for no discount"
-              value={formData.discountPrice}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
-            />
-          </div>
+
           {/* Category */}
           <div>
-            <label htmlFor="category" className="block text-white mb-2">
-              Category *
+            <label htmlFor="category" className="mb-1.5 block text-sm font-medium text-ink">
+              Category <span className="text-raspberry">*</span>
             </label>
             <select
               id="category"
@@ -298,7 +294,7 @@ export function AddEditProduct() {
               required
               value={formData.category}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+              className={inputClass}
             >
               {CATEGORIES.filter((c) => c !== "All").map((cat) => (
                 <option key={cat} value={cat}>
@@ -307,53 +303,62 @@ export function AddEditProduct() {
               ))}
             </select>
           </div>
+
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-white mb-2">
-              Description *
+            <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-ink">
+              Description <span className="text-raspberry">*</span>
             </label>
             <textarea
               id="description"
               name="description"
               required
               rows={5}
-              placeholder="Describe your product in detail..."
+              placeholder="Describe your product in detail — size, material, condition..."
               value={formData.description}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 resize-none"
+              className={`${inputClass} resize-none`}
             />
           </div>
+
           {/* Images */}
-          <div>
-            <label className="block text-white mb-2">Product Images *</label>
+          <div className="border-t border-line pt-6">
+            <label className="mb-1.5 block text-sm font-medium text-ink">
+              Product images <span className="text-raspberry">*</span>
+            </label>
+            <p className="mb-3 text-xs text-ink-soft">
+              Up to {MAX_FILES} images, max 500KB each.
+            </p>
+
             {/* Mode toggle */}
-            <div className="flex gap-2 mb-4">
+            <div className="mb-4 flex gap-2">
               <button
                 type="button"
                 onClick={openFileDialog}
-                className={`px-3 py-2 rounded-lg border flex items-center gap-2 ${
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   imageMode === "upload"
-                    ? "bg-gold-600 text-[#1e1e1e] border-gold-600"
-                    : "bg-[#0a0a0a] text-white border-[#333]"
+                    ? "border-raspberry bg-raspberry-soft text-raspberry"
+                    : "border-line bg-white text-ink hover:border-raspberry/40"
                 }`}
                 disabled={remainingSlots <= 0}
               >
-                <Upload className="w-4 h-4" />
-                Upload from device
+                <Upload className="h-4 w-4" />
+                Upload
               </button>
               <button
                 type="button"
                 onClick={() => setImageMode("url")}
-                className={`px-3 py-2 rounded-lg border ${
+                className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   imageMode === "url"
-                    ? "bg-gold-600 text-[#1e1e1e] border-gold-600"
-                    : "bg-[#0a0a0a] text-white border-[#333]"
+                    ? "border-raspberry bg-raspberry-soft text-raspberry"
+                    : "border-line bg-white text-ink hover:border-raspberry/40"
                 }`}
                 disabled={remainingSlots <= 0}
               >
-                Paste image URL
+                Paste URL
               </button>
             </div>
+
             {/* Hidden native file input */}
             <input
               ref={fileInputRef}
@@ -363,6 +368,7 @@ export function AddEditProduct() {
               onChange={handleFileChange}
               className="hidden"
             />
+
             {/* Upload mode: show dropzone */}
             {imageMode === "upload" && remainingSlots > 0 && (
               <div
@@ -370,68 +376,79 @@ export function AddEditProduct() {
                 onDragEnter={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`mb-4 border-2 rounded-lg p-4 flex flex-col items-center justify-center text-center ${
+                className={`mb-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                   isDragging
-                    ? "border-dashed border-gold-500 bg-[#111]"
-                    : "border-dashed border-[#333] bg-[#0a0a0a]"
+                    ? "border-raspberry bg-raspberry-soft/50"
+                    : "border-line bg-blush/50"
                 }`}
               >
-                <div className="mb-3">
-                  <p className="text-sm text-white">
-                    Click{" "}
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-block px-3 py-1 bg-gold-600 text-[#1e1e1e] rounded-md ml-1"
-                    >
-                      Choose files
-                    </button>{" "}
-                    or drag & drop images here (max {remainingSlots} remaining,
-                    500KB each).
-                  </p>
-                </div>
+                <ImagePlus className="mb-2 h-8 w-8 text-ink-soft" />
+                <p className="text-sm text-ink">
+                  Click{" "}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="font-semibold text-raspberry hover:underline"
+                  >
+                    choose files
+                  </button>{" "}
+                  or drag &amp; drop
+                </p>
+                <p className="mt-1 text-xs text-ink-soft">
+                  {remainingSlots} slot{remainingSlots === 1 ? "" : "s"} left ·
+                  images only · max 500KB each
+                </p>
               </div>
             )}
+
             {/* URL mode: paste input */}
             {imageMode === "url" && remainingSlots > 0 && (
-              <div className="flex gap-2 mb-4">
+              <div className="mb-4 flex gap-2">
                 <input
                   type="url"
                   placeholder="Paste image URL (e.g., from Unsplash)"
                   value={newImageUrl}
                   onChange={(e) => setNewImageUrl(e.target.value)}
-                  className="flex-1 px-4 py-2.5 bg-[#0a0a0a] text-white border border-[#333] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addImageUrl();
+                    }
+                  }}
+                  className={inputClass}
                 />
                 <button
                   type="button"
                   onClick={addImageUrl}
-                  className="px-4 py-2.5 bg-gold-600 text-[#1e1e1e] rounded-lg hover:bg-gold-700 transition-colors flex items-center gap-2"
+                  className="flex shrink-0 items-center gap-2 rounded-xl bg-plum px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-plum-soft"
                 >
-                  <Upload className="w-5 h-5" />
+                  <Upload className="h-4 w-4" />
                   <span className="hidden sm:inline">Add</span>
                 </button>
               </div>
             )}
+
             {/* Selected images grid */}
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
-                Selected images ({imageUrls.length + files.length}/{MAX_FILES})
-              </label>
+              <p className="mb-2 text-sm font-medium text-ink">
+                Selected images ({imageUrls.length + files.length}/
+                {MAX_FILES})
+              </p>
               {imageUrls.length + files.length === 0 ? (
-                <p className="text-gray-400 text-sm">
-                  No images selected yet. Add some above.
+                <p className="rounded-xl border border-dashed border-line bg-blush/50 px-4 py-6 text-center text-sm text-ink-soft">
+                  No images yet — add some above.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {imageUrls.map((url, index) => (
                     <div
                       key={index}
-                      className="relative aspect-square rounded-lg overflow-hidden bg-[#050505]"
+                      className="relative aspect-[4/5] overflow-hidden rounded-xl bg-blush"
                     >
                       <img
                         src={getOptimizedImageUrl(url, "thumbnail")}
                         alt={`Product image ${index + 1}`}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
                             "/placeholder-image.jpg";
@@ -440,68 +457,72 @@ export function AddEditProduct() {
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
-                        className="absolute top-2 right-2 p-1 bg-red-600 text-zinc-100 rounded-full hover:bg-red-700 transition-colors"
+                        className="absolute right-2 top-2 rounded-full bg-raspberry p-1 text-white transition-colors hover:bg-raspberry-dark"
+                        aria-label="Remove image"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   ))}
                   {filePreviews.map((preview, index) => (
                     <div
                       key={`file-${index}`}
-                      className="relative aspect-square rounded-lg overflow-hidden bg-[#050505]"
+                      className="relative aspect-[4/5] overflow-hidden rounded-xl bg-blush"
                     >
                       <img
                         src={preview}
                         alt={`Pending upload ${files[index]?.name || index}`}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                       />
                       <button
                         type="button"
                         onClick={() => removeFile(index)}
-                        className="absolute top-2 right-2 p-1 bg-red-600 text-zinc-100 rounded-full hover:bg-red-700 transition-colors"
+                        className="absolute right-2 top-2 rounded-full bg-raspberry p-1 text-white transition-colors hover:bg-raspberry-dark"
+                        aria-label="Remove image"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="mt-2 text-xs text-ink-soft">
               {remainingSlots <= 0
                 ? "Maximum images reached."
                 : "You can switch between Upload and Paste URL to add more."}
             </p>
           </div>
+
           {/* Active Status */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-blush/50 px-4 py-3">
             <input
               type="checkbox"
               id="isActive"
               name="isActive"
               checked={formData.isActive}
               onChange={handleChange}
-              className="w-5 h-5 text-white rounded focus:ring-2 focus:ring-gold-500"
+              className="h-5 w-5 rounded border-line text-raspberry focus:ring-raspberry/30"
             />
-            <label htmlFor="isActive" className="text-white">
+            <label htmlFor="isActive" className="text-sm font-medium text-ink">
               Make product active (visible to buyers)
             </label>
           </div>
+
           {/* Submit */}
           <div className="flex gap-3">
             <button
               type="button"
               onClick={() => navigate("/seller/dashboard")}
-              className="flex-1 px-4 py-3 bg-[#050505] text-white rounded-lg hover:bg-gray-200 transition-colors"
+              className="flex-1 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-blush"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-3 bg-gold-600 text-[#1e1e1e] rounded-lg hover:bg-gold-700 transition-colors"
+              className="flex-1 rounded-xl bg-raspberry px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-raspberry-dark"
             >
-              {isEditing ? "Update Product" : "Add Product"}
+              {isEditing ? "Update product" : "Add product"}
             </button>
           </div>
         </form>

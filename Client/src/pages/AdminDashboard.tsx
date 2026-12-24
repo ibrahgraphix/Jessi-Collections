@@ -1,8 +1,19 @@
 // src/pages/AdminDashboard.tsx
 import { useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Ban, Eye, Trash2, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  Eye,
+  Trash2,
+  Package,
+  Users,
+  ShieldCheck,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { Header } from "../components/layout/Header";
+import { EmptyState } from "../components/common/EmptyState";
 import { formatPrice, formatDate, getOptimizedImageUrl } from "../utils/helpers";
 import {
   fetchAdminAllProducts,
@@ -52,12 +63,12 @@ const SUPER_ADMIN_PHONE = "+255626178632";
 
 export function AdminDashboard() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"products" | "sellers" | "users">(
-    "products"
-  );
+  const [activeTab, setActiveTab] = useState<"products" | "users">("products");
   const [products, setProducts] = useState<Product[]>([]);
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [loading, setLoading] = useState(false);
+  const [productSearch, setProductSearch] = useState("");
+  const [userSearch, setUserSearch] = useState("");
   const esRef = useRef<EventSource | null>(null);
 
   // Admin guard: ensure current logged seller is SUPER_ADMIN_PHONE
@@ -239,7 +250,7 @@ export function AdminDashboard() {
       alert(err?.message || "Failed to unblock seller");
     }
   };
-  
+
   const handleUpdateRole = async (userId: string | number, newRole: any) => {
     try {
       await adminUpdateUserRole(userId, newRole);
@@ -274,120 +285,227 @@ export function AdminDashboard() {
     );
   };
 
+  const filteredProducts = products.filter((p) => {
+    if (!productSearch) return true;
+    const q = productSearch.toLowerCase();
+    const seller = getSeller(
+      (p.seller_id || p.sellerId) ?? ""
+    );
+    return (
+      (p.title ?? p.name ?? "").toLowerCase().includes(q) ||
+      (seller.shopName ?? seller.shop_name ?? "")
+        .toLowerCase()
+        .includes(q)
+    );
+  });
+
+  const filteredSellers = sellers.filter((s) => {
+    if (!userSearch) return true;
+    const q = userSearch.toLowerCase();
+    return (
+      (s.phone ?? "").toLowerCase().includes(q) ||
+      (s.shop_name ?? s.shopName ?? "").toLowerCase().includes(q)
+    );
+  });
+
+  const stats = [
+    {
+      label: "Total products",
+      value: products.length,
+      icon: Package,
+      classes: "bg-raspberry-soft text-raspberry",
+    },
+    {
+      label: "Active products",
+      value: products.filter((p) => p.isActive).length,
+      icon: Eye,
+      classes: "bg-plum/10 text-plum",
+    },
+    {
+      label: "Total sellers",
+      value: sellers.length,
+      icon: Users,
+      classes: "bg-marigold/20 text-marigold-dark",
+    },
+    {
+      label: "Blocked sellers",
+      value: sellers.filter((s) => s.is_blocked).length,
+      icon: Ban,
+      classes: "bg-raspberry-soft text-raspberry-dark",
+    },
+  ];
+
+  const roleBadge = (role?: string) =>
+    role === "super_admin"
+      ? "bg-plum/10 text-plum"
+      : role === "admin"
+        ? "bg-marigold/25 text-marigold-dark"
+        : "bg-line/60 text-ink-soft";
+
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen bg-blush">
       <Header
         showSearch={false}
         isAuthenticated={true}
         showAuthButtons={false}
         isAdminView={true}
-        title="Admin Dashboard"
+        title="Admin dashboard"
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <p className="text-white text-sm">Total Products</p>
-            <p className="text-white text-2xl">{products.length}</p>
-          </div>
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <p className="text-white text-sm">Active Products</p>
-            <p className="text-white text-2xl">
-              {products.filter((p) => p.isActive).length}
-            </p>
-          </div>
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <p className="text-white text-sm">Total Sellers</p>
-            <p className="text-white text-2xl">{sellers.length}</p>
-          </div>
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <p className="text-white text-sm">Blocked Sellers</p>
-            <p className="text-white text-2xl">
-              {sellers.filter((s) => s.is_blocked).length}
-            </p>
-          </div>
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="rounded-2xl border border-line bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.classes}`}
+                >
+                  <s.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs text-ink-soft">{s.label}</p>
+                  <p className="font-display text-xl font-bold text-ink">
+                    {s.value}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="mb-5 flex gap-2">
+          {(
+            [
+              { key: "products", label: "Products", icon: Package },
+              { key: "users", label: "Users", icon: Users },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+                activeTab === tab.key
+                  ? "bg-plum text-white"
+                  : "border border-line bg-white text-ink hover:border-plum/40"
+              }`}
+            >
+              <tab.icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          ))}
           <button
-            onClick={() => setActiveTab("products")}
-            className={`px-4 py-2 rounded-lg transition-colors ${
-              activeTab === "products"
-                ? "bg-blue-600 text-zinc-100"
-                : "bg-[#0a0a0a] text-white hover:bg-[#050505]"
-            }`}
+            onClick={loadData}
+            className="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
+            title="Refresh"
           >
-            Products
-          </button>
-          <button
-            onClick={() => setActiveTab("users")}
-            className={`px-4 py-2 rounded-lg transition-colors ${
-              activeTab === "users"
-                ? "bg-blue-600 text-zinc-100"
-                : "bg-[#0a0a0a] text-white hover:bg-[#050505]"
-            }`}
-          >
-            Users
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
 
-        {loading && <p className="text-sm text-gray-400 mb-4">Loading...</p>}
+        {/* Search */}
+        <div className="relative mb-4 max-w-sm">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+          <input
+            type="text"
+            placeholder={
+              activeTab === "products"
+                ? "Search products or shops..."
+                : "Search users or shops..."
+            }
+            value={activeTab === "products" ? productSearch : userSearch}
+            onChange={(e) =>
+              activeTab === "products"
+                ? setProductSearch(e.target.value)
+                : setUserSearch(e.target.value)
+            }
+            className="w-full rounded-full border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none"
+          />
+        </div>
+
+        {loading && activeTab === "products" && products.length === 0 && (
+          <p className="mb-4 text-sm text-ink-soft">Loading...</p>
+        )}
+        {loading && activeTab === "users" && sellers.length === 0 && (
+          <p className="mb-4 text-sm text-ink-soft">Loading...</p>
+        )}
 
         {/* Products Tab */}
         {activeTab === "products" && (
-          <div className="space-y-4">
-            {products.length === 0 ? (
-              <div className="text-center py-16 bg-[#0a0a0a] rounded-lg">
-                <p className="text-gray-400">No products found</p>
-              </div>
+          <div className="space-y-3">
+            {filteredProducts.length === 0 ? (
+              <EmptyState
+                icon={Package}
+                title="No products found"
+                message={
+                  productSearch
+                    ? "Try a different search."
+                    : "Products will appear here."
+                }
+              />
             ) : (
-              products.map((product) => {
+              filteredProducts.map((product) => {
                 const seller = getSeller(
                   (product.seller_id || product.sellerId) ?? ""
                 );
                 return (
                   <div
                     key={product.id}
-                    className="bg-[#0a0a0a] rounded-lg shadow-sm p-4 flex gap-4"
+                    className="flex gap-4 rounded-2xl border border-line bg-white p-3 shadow-sm sm:p-4"
                   >
                     {/* Product Image */}
-                    <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-[#050505] relative">
+                    <Link
+                      to={`/product/${product.id}`}
+                      className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-blush sm:h-24 sm:w-24"
+                    >
                       <img
                         src={getOptimizedImageUrl(
                           (product.images && product.images[0]) ||
-                          "/placeholder.png",
+                            "/placeholder.png",
                           "thumbnail"
                         )}
                         alt={product.title ?? product.name}
-                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        className="h-full w-full object-cover"
                       />
                       {!product.isActive && (
-                        <div className="absolute inset-0 bg-[#1e1e1e] bg-opacity-50 flex items-center justify-center">
-                          <span className="text-zinc-100 text-xs">Inactive</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Product Info */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-white mb-1 line-clamp-1">
-                        {product.title ?? product.name}
-                      </h3>
-                      <p className="text-white mb-2">
-                        {formatPrice(product.price ?? 0)}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm text-white">
-                        <span>By: {seller.shopName ?? seller.shop_name}</span>
-                        <div className="flex items-center gap-1">
-                          <Eye className="w-4 h-4" />
-                          <span>
-                            {product.views ?? product.views_count ?? 0}
+                        <div className="absolute inset-0 flex items-center justify-center bg-plum/50">
+                          <span className="text-xs font-semibold text-white">
+                            Hidden
                           </span>
                         </div>
+                      )}
+                    </Link>
+
+                    {/* Product Info */}
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/product/${product.id}`}
+                        className="block truncate font-medium text-ink transition-colors hover:text-raspberry"
+                      >
+                        {product.title ?? product.name}
+                      </Link>
+                      <p className="mt-0.5 font-semibold text-ink">
+                        {formatPrice(product.price ?? 0)}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-soft">
                         <span>
-                          {formatDate(product.createdAt ?? product.created_at)}
+                          By:{" "}
+                          {seller.shopName ?? seller.shop_name ?? "Unknown"}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5" />
+                          {product.views ?? product.views_count ?? 0}
+                        </span>
+                        <span>
+                          {formatDate(
+                            product.createdAt ?? product.created_at ?? ""
+                          )}
                         </span>
                       </div>
                     </div>
@@ -396,29 +514,32 @@ export function AdminDashboard() {
                     <div className="flex flex-col gap-2">
                       <Link
                         to={`/product/${product.id}`}
-                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum transition-colors hover:bg-plum hover:text-white"
                         title="View"
+                        aria-label="View product"
                       >
-                        <Eye className="w-5 h-5" />
+                        <Eye className="h-4 w-4" />
                       </Link>
                       <button
                         onClick={() => blockProduct(product.id)}
                         disabled={!product.isActive}
-                        className={`p-2 rounded-lg transition-colors ${
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
                           product.isActive
-                            ? "bg-yellow-100 text-yellow-600 hover:bg-yellow-200"
-                            : "bg-[#050505] text-gray-400 cursor-not-allowed"
+                            ? "bg-marigold/25 text-marigold-dark hover:bg-marigold/40"
+                            : "cursor-not-allowed bg-line/60 text-ink-soft/50"
                         }`}
                         title="Unpublish"
+                        aria-label="Unpublish product"
                       >
-                        <Ban className="w-5 h-5" />
+                        <Ban className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => deleteProduct(product.id)}
-                        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-raspberry-soft text-raspberry transition-colors hover:bg-raspberry hover:text-white"
                         title="Delete"
+                        aria-label="Delete product"
                       >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -430,50 +551,85 @@ export function AdminDashboard() {
 
         {/* Users Tab */}
         {activeTab === "users" && (
-          <div className="space-y-4">
-            {sellers.length === 0 ? (
-              <div className="text-center py-16 bg-[#0a0a0a] rounded-lg">
-                <p className="text-gray-400">No users found</p>
-              </div>
+          <div className="space-y-3">
+            {filteredSellers.length === 0 ? (
+              <EmptyState
+                icon={Users}
+                title="No users found"
+                message={
+                  userSearch ? "Try a different search." : "Users will appear here."
+                }
+              />
             ) : (
-              sellers.map((user) => (
+              filteredSellers.map((user) => (
                 <div
                   key={user.id}
-                  className="bg-[#0a0a0a] rounded-lg shadow-sm p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm sm:flex-row sm:items-center"
                 >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1 text-white">
-                      <span className="font-medium">{user.phone}</span>
-                      <span className={`px-2 py-0.5 text-[10px] rounded uppercase font-bold ${
-                        user.role === 'super_admin' ? 'bg-purple-500/20 text-purple-400' :
-                        user.role === 'admin' ? 'bg-gold-500/20 text-gold-500' :
-                        'bg-zinc-500/20 text-zinc-400'
-                      }`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">
+                        {user.phone || `User #${user.id}`}
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${roleBadge(
+                          user.role
+                        )}`}
+                      >
+                        {user.role === "super_admin" && (
+                          <ShieldCheck className="h-3 w-3" />
+                        )}
                         {user.role}
                       </span>
+                      {user.is_blocked && (
+                        <span className="rounded-full bg-raspberry px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                          Blocked
+                        </span>
+                      )}
                     </div>
-                    <div className="text-zinc-400 text-xs flex gap-3">
-                      <span>Shop: {user.shopName || 'None'}</span>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+                      <span>Shop: {user.shopName || user.shop_name || "None"}</span>
+                      <span>
+                        {user.city}
+                        {user.region ? `, ${user.region}` : ""}
+                      </span>
+                      <span>{user.product_count ?? 0} products</span>
                       <span>ID: {user.id}</span>
                     </div>
                   </div>
 
-                  <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                  <div className="flex gap-2">
+                    {user.is_blocked ? (
+                      <button
+                        onClick={() => unblockSeller(user.id)}
+                        className="rounded-lg border border-whatsapp/40 bg-whatsapp/15 px-3 py-2 text-xs font-semibold text-plum-deep transition-colors hover:bg-whatsapp/25"
+                      >
+                        Unblock
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => blockSeller(user.id)}
+                        className="rounded-lg border border-raspberry/30 bg-raspberry-soft px-3 py-2 text-xs font-semibold text-raspberry transition-colors hover:bg-raspberry hover:text-white"
+                      >
+                        Block
+                      </button>
+                    )}
                     <select
                       value={user.role}
-                      onChange={(e) => handleUpdateRole(user.id, e.target.value as any)}
-                      className="bg-[#111] text-white text-xs border border-[#333] rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-gold-500"
+                      onChange={(e) =>
+                        handleUpdateRole(user.id, e.target.value as any)
+                      }
+                      className="rounded-lg border border-line bg-white px-2 py-2 text-xs font-medium text-ink focus:border-raspberry focus:outline-none"
                     >
-                      <option value="customer">Make Customer</option>
-                      <option value="admin">Make Admin</option>
-                      <option value="super_admin">Make Super Admin</option>
+                      <option value="customer">Customer</option>
+                      <option value="admin">Admin</option>
+                      <option value="super_admin">Super admin</option>
                     </select>
-                    
                     <button
                       onClick={() => handleResetPassword(user.id)}
-                      className="px-3 py-1.5 bg-[#111] text-zinc-300 text-xs border border-[#333] rounded hover:bg-[#222] transition-colors"
+                      className="rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
                     >
-                      Reset Pass
+                      Reset pass
                     </button>
                   </div>
                 </div>

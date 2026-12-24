@@ -8,9 +8,12 @@ import {
   TrendingUp,
   Package,
   PowerOff,
+  Store,
+  ExternalLink,
 } from "lucide-react";
 import { Header } from "../components/layout/Header";
 import { BottomNav } from "../components/layout/BottomNav";
+import { EmptyState } from "../components/common/EmptyState";
 import { formatPrice, formatDate, getOptimizedImageUrl } from "../utils/helpers";
 import {
   getSeller,
@@ -49,11 +52,11 @@ export function SellerDashboard() {
     sField("shopName") ??
     "My Shop";
 
+  const sellerId = () =>
+    String(seller?.id ?? seller?.seller_id ?? seller?.sellerId ?? "");
+
   const profileViews = () =>
     sField("profile_views", "profileViews") ?? sField("profileViews") ?? 0;
-
-  const productLimit = () =>
-    sField("max_products", "maxProducts") ?? sField("maxProducts") ?? 999999;
 
   const loadProducts = useCallback(async () => {
     try {
@@ -83,10 +86,10 @@ export function SellerDashboard() {
     try {
       const loggedSeller = getSeller();
       if (!loggedSeller) return;
-      const sellerId = String(
+      const id = String(
         loggedSeller.id ?? loggedSeller.seller_id ?? loggedSeller.sellerId
       );
-      const profile = await fetchSellerProfile(sellerId);
+      const profile = await fetchSellerProfile(id);
       // fetchSellerProfile returns either seller object or {} - merge with local stored seller
       const merged = { ...(loggedSeller || {}), ...(profile || {}) };
       setSeller(merged);
@@ -120,14 +123,6 @@ export function SellerDashboard() {
     return () => clearInterval(interval);
   }, [navigate, loadProducts, loadSellerProfile]);
 
-  const toggleProductStatus = (productId: string | number) => {
-    setProducts((prev) =>
-      prev.map((p) =>
-        String(p.id) === String(productId) ? { ...p, isActive: !p.isActive } : p
-      )
-    );
-  };
-
   const deleteProduct = async (productId: string | number) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
     try {
@@ -147,125 +142,148 @@ export function SellerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-white">Loading dashboard...</p>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="flex items-center gap-3 text-ink-soft">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-raspberry" />
+          <span className="text-sm">Loading dashboard...</span>
+        </div>
       </div>
     );
   }
 
+  const stats = [
+    {
+      label: "Products",
+      value: products.length,
+      icon: Package,
+      classes: "bg-raspberry-soft text-raspberry",
+    },
+    {
+      label: "Active",
+      value: activeProducts,
+      icon: PowerOff,
+      classes: "bg-plum/10 text-plum",
+    },
+    {
+      label: "Product views",
+      value: totalViews,
+      icon: Eye,
+      classes: "bg-marigold/20 text-marigold-dark",
+    },
+    {
+      label: "Profile views",
+      value: profileViews(),
+      icon: TrendingUp,
+      classes: "bg-whatsapp/15 text-whatsapp-dark",
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#050505] pb-20 sm:pb-0">
+    <div className="min-h-screen bg-blush pb-20 sm:pb-0">
       <Header showSearch={false} isAuthenticated={true} />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Dashboard Header */}
-        <div className="mb-6 flex items-start justify-between">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-white mb-1">Seller Dashboard</h1>
-            <p className="text-white">{shopName()}</p>
+            <h1 className="font-display text-2xl font-bold text-plum">
+              Seller dashboard
+            </h1>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-soft">
+              <Store className="h-4 w-4" />
+              {shopName()}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            {sellerId() && (
+              <Link
+                to={`/shop/${sellerId()}`}
+                className="hidden items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-raspberry/40 hover:text-raspberry sm:inline-flex"
+              >
+                <ExternalLink className="h-4 w-4" />
+                View shop
+              </Link>
+            )}
             <button
               onClick={() => {
                 // clear auth/seller WITHOUT internal redirect, then navigate to homepage
                 logoutSeller(false);
                 navigate("/");
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-lg"
+              className="inline-flex items-center gap-2 rounded-lg border border-raspberry/20 bg-raspberry-soft px-4 py-2 text-sm font-medium text-raspberry transition-colors hover:bg-raspberry hover:text-white"
             >
-              <PowerOff className="w-4 h-4" />
+              <PowerOff className="h-4 w-4" />
               Logout
             </button>
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Package className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-white text-sm">Products</p>
-                <p className="text-white">
-                  {products.length}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#222] rounded-lg flex items-center justify-center">
-                <PowerOff className="w-5 h-5 text-gold-500" />
-              </div>
-              <div>
-                <p className="text-white text-sm">Active Products</p>
-                <p className="text-white">{activeProducts}</p>
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="rounded-2xl border border-line bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.classes}`}
+                >
+                  <s.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs text-ink-soft">{s.label}</p>
+                  <p className="font-display text-xl font-bold text-ink">
+                    {s.value}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Eye className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-white text-sm">Products Views</p>
-                <p className="text-white">{totalViews}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#0a0a0a] rounded-lg shadow-sm p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-orange-600" />
-              </div>
-              <div>
-                <p className="text-white text-sm">Profile Views</p>
-                <p className="text-white">{profileViews()}</p>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Add Product Button */}
         <div className="mb-6">
           <Link
             to="/seller/product/add"
-            className="inline-flex items-center gap-2 px-4 py-3 rounded-lg transition-colors bg-gold-600 text-[#1e1e1e] hover:bg-gold-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-raspberry px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-raspberry-dark"
           >
-            <Plus className="w-5 h-5" />
-            <span>Add New Product</span>
+            <Plus className="h-5 w-5" />
+            <span>Add new product</span>
           </Link>
         </div>
 
         {/* Products List */}
         <div>
-          <h2 className="text-white mb-4">My Products</h2>
+          <h2 className="mb-4 font-display text-lg font-semibold text-plum">
+            My products
+          </h2>
           {products.length === 0 ? (
-            <div className="text-center py-16 bg-[#0a0a0a] rounded-lg">
-              <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-400 mb-4">No products yet</p>
-              <Link
-                to="/seller/product/add"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gold-600 text-[#1e1e1e] rounded-lg hover:bg-gold-700 transition-colors"
-              >
-                <Plus className="w-5 h-5" />
-                <span>Add Your First Product</span>
-              </Link>
-            </div>
+            <EmptyState
+              icon={Package}
+              title="No products yet"
+              message="Add your first product to start selling."
+              action={
+                <Link
+                  to="/seller/product/add"
+                  className="inline-flex items-center gap-2 rounded-xl bg-raspberry px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-raspberry-dark"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add your first product
+                </Link>
+              }
+            />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {products.map((product) => (
                 <div
                   key={String(product.id)}
-                  className="bg-[#0a0a0a] rounded-lg shadow-sm p-4 flex gap-4"
+                  className="flex gap-4 rounded-2xl border border-line bg-white p-3 shadow-sm sm:p-4"
                 >
                   {/* Product Image */}
-                  <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-[#050505] relative">
+                  <Link
+                    to={`/product/${product.id}`}
+                    className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-blush sm:h-24 sm:w-24"
+                  >
                     <img
                       src={getOptimizedImageUrl(
                         product.images && product.images.length
@@ -275,30 +293,33 @@ export function SellerDashboard() {
                       )}
                       alt={product.name}
                       loading="lazy"
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                     {!product.isActive && (
-                      <div className="absolute inset-0 bg-[#1e1e1e] bg-opacity-50 flex items-center justify-center">
-                        <span className="text-zinc-100 text-xs">Inactive</span>
+                      <div className="absolute inset-0 flex items-center justify-center bg-plum/50">
+                        <span className="text-xs font-semibold text-white">
+                          Inactive
+                        </span>
                       </div>
                     )}
-                  </div>
+                  </Link>
 
                   {/* Product Info */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-white mb-1 line-clamp-1">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/product/${product.id}`}
+                      className="block truncate font-medium text-ink transition-colors hover:text-raspberry"
+                    >
                       {product.name}
-                    </h3>
-                    <p className="text-white mb-2">
-                      {typeof product.price === "number"
-                        ? formatPrice(product.price)
-                        : formatPrice(0)}
+                    </Link>
+                    <p className="mt-0.5 font-semibold text-ink">
+                      {formatPrice(product.price ?? 0)}
                     </p>
-                    <div className="flex items-center gap-4 text-sm text-white">
-                      <div className="flex items-center gap-1">
-                        <Eye className="w-4 h-4" />
-                        <span>{product.views ?? 0} views</span>
-                      </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-soft">
+                      <span className="flex items-center gap-1">
+                        <Eye className="h-3.5 w-3.5" />
+                        {product.views ?? 0} views
+                      </span>
                       <span>
                         {formatDate(
                           (product.createdAt as string) ??
@@ -306,6 +327,11 @@ export function SellerDashboard() {
                             new Date().toISOString()
                         )}
                       </span>
+                      {!product.isActive && (
+                        <span className="rounded-full bg-marigold/25 px-2 py-0.5 text-[10px] font-semibold uppercase text-marigold-dark">
+                          Hidden
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -313,17 +339,19 @@ export function SellerDashboard() {
                   <div className="flex flex-col gap-2">
                     <Link
                       to={`/seller/product/edit/${product.id}`}
-                      className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg bg-raspberry-soft text-raspberry transition-colors hover:bg-raspberry hover:text-white"
                       title="Edit"
+                      aria-label={`Edit ${product.name}`}
                     >
-                      <Edit className="w-5 h-5" />
+                      <Edit className="h-4 w-4" />
                     </Link>
                     <button
                       onClick={() => deleteProduct(product.id)}
-                      className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg bg-raspberry-soft text-raspberry transition-colors hover:bg-raspberry hover:text-white"
                       title="Delete"
+                      aria-label={`Delete ${product.name}`}
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
