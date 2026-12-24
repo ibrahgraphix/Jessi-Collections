@@ -1,5 +1,6 @@
 import { Search, PlusCircle, User } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 export function BottomNav() {
   const location = useLocation();
@@ -12,7 +13,7 @@ export function BottomNav() {
     }`;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-white px-4 py-2 shadow-[0_-2px_12px_rgba(42,15,46,0.06)] sm:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-surface px-4 py-2 shadow-[0_-2px_12px_rgba(42,15,46,0.06)] sm:hidden">
       <div className="mx-auto flex max-w-md items-center justify-around">
         {/* Brand logo -> home */}
         <Link to="/" className="flex items-center p-1" aria-label="Jessi Collections home">
@@ -45,6 +46,8 @@ export function BottomNav() {
           <User className="h-6 w-6" />
           <span className="text-[11px] font-medium">Account</span>
         </Link>
+
+        <ThemeToggle className="p-1.5" />
       </div>
     </nav>
   );

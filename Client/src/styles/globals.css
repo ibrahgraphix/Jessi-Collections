@@ -76,7 +76,7 @@
   --sidebar-ring: #c5a059;
 }
 
-@theme inline {
+@theme {
   /* ---- Jessi Collections brand palette ---- */
   --color-plum: #2a0f2e;
   --color-plum-deep: #1d0a20;
@@ -87,6 +87,8 @@
   --color-marigold: #ffb020;
   --color-marigold-dark: #e09a00;
   --color-blush: #fbf1f5;
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #1f1720;
   --color-ink-soft: #6b5f6b;
   --color-line: #ecdfe7;
@@ -96,7 +98,42 @@
   /* ---- Typography ---- */
   --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
   --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+}
 
+/* Dark mode palette — flips the surface/text tokens; brand colors stay. */
+.dark {
+  --color-canvas: #150a17;
+  --color-surface: #2a152b;
+  --color-blush: #33182f;
+  --color-ink: #f4edf5;
+  --color-ink-soft: #c4b3c7;
+  --color-line: #452a4a;
+  --color-raspberry-soft: #552646;
+  --color-plum-soft: #4a1f45;
+}
+
+/* Brand accent text needs a lighter tint on dark surfaces.
+   Solid raspberry/plum buttons keep their brand colors. */
+.dark .text-plum {
+  color: #e3b7e6;
+}
+.dark .text-plum\/60 {
+  color: rgb(255 255 255 / 0.55);
+}
+.dark .hover\:text-plum:hover {
+  color: #e3b7e6;
+}
+.dark .text-raspberry {
+  color: #ff6f9f;
+}
+.dark .text-raspberry-dark {
+  color: #ff8ab8;
+}
+.dark .hover\:text-raspberry:hover {
+  color: #ff6f9f;
+}
+
+@theme inline {
   /* ---- Legacy gold scale (kept until all screens are migrated) ---- */
   --color-gold-50: #fdfaf6;
   --color-gold-100: #f8ebd5;
@@ -174,7 +211,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-ink;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

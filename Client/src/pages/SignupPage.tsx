@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, Store, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { signupSeller } from "../services/api";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export function SignupPage() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
+    "w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
 
   return (
     <div className="flex min-h-screen flex-col bg-blush">
@@ -75,7 +76,7 @@ export function SignupPage() {
         <div className="mx-auto flex h-14 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-surface/10 hover:text-white"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">Back</span>
@@ -83,6 +84,7 @@ export function SignupPage() {
           <span className="ml-2 font-display text-sm font-semibold text-white sm:text-base">
             Sign up
           </span>
+          <ThemeToggle variant="plum" className="ml-auto" />
         </div>
       </header>
 
@@ -103,7 +105,7 @@ export function SignupPage() {
           </div>
 
           {/* Signup Form */}
-          <div className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
                 <div className="flex items-start gap-2 rounded-xl bg-raspberry-soft px-4 py-3 text-sm text-raspberry-dark">

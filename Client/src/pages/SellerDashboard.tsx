@@ -142,7 +142,7 @@ export function SellerDashboard() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="flex items-center gap-3 text-ink-soft">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-raspberry" />
           <span className="text-sm">Loading dashboard...</span>
@@ -197,7 +197,7 @@ export function SellerDashboard() {
             {sellerId() && (
               <Link
                 to={`/shop/${sellerId()}`}
-                className="hidden items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-raspberry/40 hover:text-raspberry sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-raspberry/40 hover:text-raspberry sm:inline-flex"
               >
                 <ExternalLink className="h-4 w-4" />
                 View shop
@@ -222,7 +222,7 @@ export function SellerDashboard() {
           {stats.map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-line bg-white p-4 shadow-sm"
+              className="rounded-2xl border border-line bg-surface p-4 shadow-sm"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -277,7 +277,7 @@ export function SellerDashboard() {
               {products.map((product) => (
                 <div
                   key={String(product.id)}
-                  className="flex gap-4 rounded-2xl border border-line bg-white p-3 shadow-sm sm:p-4"
+                  className="flex gap-4 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4"
                 >
                   {/* Product Image */}
                   <Link

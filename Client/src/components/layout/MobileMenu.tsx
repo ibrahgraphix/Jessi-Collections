@@ -31,7 +31,7 @@ export function MobileMenu({
   };
 
   const itemClass =
-    "flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3.5 text-ink transition-colors hover:border-raspberry/40 hover:bg-blush";
+    "flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-ink transition-colors hover:border-raspberry/40 hover:bg-blush";
 
   const menuContent = (
     <div className="fixed inset-0 z-[9999]">
@@ -42,7 +42,7 @@ export function MobileMenu({
       ></div>
 
       {/* Menu Sidebar */}
-      <div className="absolute right-0 top-0 z-[9999] flex h-full w-80 max-w-[85vw] animate-slide-in-right flex-col border-l border-line bg-white shadow-2xl">
+      <div className="absolute right-0 top-0 z-[9999] flex h-full w-80 max-w-[85vw] animate-slide-in-right flex-col border-l border-line bg-surface shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line p-4">
           <div>

@@ -26,7 +26,7 @@ export function SellerCard({
     anySeller.whatsapp_number || anySeller.whatsappNumber || phone;
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="mb-3 flex items-start gap-3">
         <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-raspberry-soft font-display text-lg font-bold text-raspberry">
           {String(shopName).charAt(0).toUpperCase() || "S"}
@@ -69,7 +69,7 @@ export function SellerCard({
         <div className="grid grid-cols-2 gap-2">
           <a
             href={generateCallLink(phone || "")}
-            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-plum/30 hover:bg-blush"
+            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-plum/30 hover:bg-blush"
           >
             <Phone className="h-4 w-4" />
             <span>Call</span>

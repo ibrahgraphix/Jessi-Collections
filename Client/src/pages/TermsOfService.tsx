@@ -1,16 +1,17 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BottomNav } from "../components/layout/BottomNav";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 
 export function TermsOfService() {
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-20 sm:pb-0">
+    <div className="flex min-h-screen flex-col bg-canvas pb-20 sm:pb-0">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-line bg-plum">
         <div className="mx-auto flex h-14 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="mr-3 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="mr-3 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-surface/10 hover:text-white"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">Back</span>
@@ -18,12 +19,13 @@ export function TermsOfService() {
           <span className="font-display text-sm font-semibold text-white sm:text-base">
             Terms of Service
           </span>
+          <ThemeToggle variant="plum" className="ml-auto" />
         </div>
       </header>
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-        <article className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-10">
+        <article className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-10">
           <h1 className="mb-6 font-display text-2xl font-bold text-plum sm:text-3xl">
             Terms of Service for Jessi Collections
           </h1>

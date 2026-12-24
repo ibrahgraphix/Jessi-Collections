@@ -9,6 +9,7 @@ import {
   fetchProduct,
 } from "../services/api";
 import { getOptimizedImageUrl } from "../utils/helpers";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 
 export function AddEditProduct() {
   const navigate = useNavigate();
@@ -215,7 +216,7 @@ export function AddEditProduct() {
   const remainingSlots = MAX_FILES - (imageUrls.length + files.length);
 
   const inputClass =
-    "w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
+    "w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none focus:ring-2 focus:ring-raspberry/20";
 
   return (
     <div className="min-h-screen bg-blush">
@@ -224,7 +225,7 @@ export function AddEditProduct() {
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             to="/seller/dashboard"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-surface/10 hover:text-white"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">Dashboard</span>
@@ -232,13 +233,14 @@ export function AddEditProduct() {
           <span className="font-display text-sm font-semibold text-white sm:text-base">
             {isEditing ? "Edit product" : "Add product"}
           </span>
+          <ThemeToggle variant="plum" className="ml-auto" />
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8"
+          className="space-y-6 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
         >
           {error && (
             <div className="flex items-start gap-2 rounded-xl bg-raspberry-soft px-4 py-3 text-sm text-raspberry-dark">
@@ -338,7 +340,7 @@ export function AddEditProduct() {
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   imageMode === "upload"
                     ? "border-raspberry bg-raspberry-soft text-raspberry"
-                    : "border-line bg-white text-ink hover:border-raspberry/40"
+                    : "border-line bg-surface text-ink hover:border-raspberry/40"
                 }`}
                 disabled={remainingSlots <= 0}
               >
@@ -351,7 +353,7 @@ export function AddEditProduct() {
                 className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   imageMode === "url"
                     ? "border-raspberry bg-raspberry-soft text-raspberry"
-                    : "border-line bg-white text-ink hover:border-raspberry/40"
+                    : "border-line bg-surface text-ink hover:border-raspberry/40"
                 }`}
                 disabled={remainingSlots <= 0}
               >
@@ -514,7 +516,7 @@ export function AddEditProduct() {
             <button
               type="button"
               onClick={() => navigate("/seller/dashboard")}
-              className="flex-1 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-blush"
+              className="flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-blush"
             >
               Cancel
             </button>

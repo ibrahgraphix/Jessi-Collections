@@ -17,6 +17,7 @@ import { SellerCard } from "../components/seller/SellerCard";
 import { ProductGridSkeleton } from "../components/common/Skeleton";
 import { EmptyState } from "../components/common/EmptyState";
 import { WhatsAppIcon } from "../components/common/WhatsAppIcon";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 import { Footer } from "../components/layout/Footer";
 import {
   formatPrice,
@@ -205,7 +206,7 @@ export function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-2">
             <div className="aspect-[4/5] animate-pulse rounded-2xl bg-blush" />
@@ -222,7 +223,7 @@ export function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-4">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
         <EmptyState
           icon={RefreshCw}
           title="Product not found"
@@ -259,9 +260,9 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-24 lg:pb-0">
+    <div className="min-h-screen bg-canvas pb-24 lg:pb-0">
       {/* Slim top bar */}
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate(-1)}
@@ -273,7 +274,9 @@ export function ProductDetailPage() {
           <span className="max-w-[50%] truncate font-display text-sm font-semibold text-plum sm:text-base">
             {product.title}
           </span>
-          <div className="relative">
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <div className="relative">
             <button
               onClick={() => setShowShareMenu(!showShareMenu)}
               className="rounded-lg p-2 text-ink transition-colors hover:bg-blush"
@@ -282,7 +285,7 @@ export function ProductDetailPage() {
               <Share2 className="h-5 w-5" />
             </button>
             {showShareMenu && (
-              <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
+              <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-lg">
                 <button
                   onClick={() => {
                     shareViaWhatsApp(product.title, product.id);
@@ -300,6 +303,7 @@ export function ProductDetailPage() {
                 </button>
               </div>
             )}
+            </div>
           </div>
         </div>
       </header>
@@ -452,7 +456,7 @@ export function ProductDetailPage() {
 
       {/* Sticky mobile WhatsApp CTA */}
       {whatsappProductLink && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 p-3 backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 p-3 backdrop-blur-md lg:hidden">
           <a
             href={whatsappProductLink}
             target="_blank"

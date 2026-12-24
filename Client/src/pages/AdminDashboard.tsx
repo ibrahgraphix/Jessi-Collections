@@ -358,7 +358,7 @@ export function AdminDashboard() {
           {stats.map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-line bg-white p-4 shadow-sm"
+              className="rounded-2xl border border-line bg-surface p-4 shadow-sm"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -391,7 +391,7 @@ export function AdminDashboard() {
               className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === tab.key
                   ? "bg-plum text-white"
-                  : "border border-line bg-white text-ink hover:border-plum/40"
+                  : "border border-line bg-surface text-ink hover:border-plum/40"
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -400,7 +400,7 @@ export function AdminDashboard() {
           ))}
           <button
             onClick={loadData}
-            className="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
+            className="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
             title="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -424,7 +424,7 @@ export function AdminDashboard() {
                 ? setProductSearch(e.target.value)
                 : setUserSearch(e.target.value)
             }
-            className="w-full rounded-full border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none"
+            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-ink placeholder-ink-soft/60 transition-colors focus:border-raspberry focus:outline-none"
           />
         </div>
 
@@ -456,7 +456,7 @@ export function AdminDashboard() {
                 return (
                   <div
                     key={product.id}
-                    className="flex gap-4 rounded-2xl border border-line bg-white p-3 shadow-sm sm:p-4"
+                    className="flex gap-4 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4"
                   >
                     {/* Product Image */}
                     <Link
@@ -564,7 +564,7 @@ export function AdminDashboard() {
               filteredSellers.map((user) => (
                 <div
                   key={user.id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -619,7 +619,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         handleUpdateRole(user.id, e.target.value as any)
                       }
-                      className="rounded-lg border border-line bg-white px-2 py-2 text-xs font-medium text-ink focus:border-raspberry focus:outline-none"
+                      className="rounded-lg border border-line bg-surface px-2 py-2 text-xs font-medium text-ink focus:border-raspberry focus:outline-none"
                     >
                       <option value="customer">Customer</option>
                       <option value="admin">Admin</option>
@@ -627,7 +627,7 @@ export function AdminDashboard() {
                     </select>
                     <button
                       onClick={() => handleResetPassword(user.id)}
-                      className="rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
+                      className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft transition-colors hover:border-raspberry/40 hover:text-raspberry"
                     >
                       Reset pass
                     </button>

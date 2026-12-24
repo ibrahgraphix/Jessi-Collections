@@ -200,7 +200,7 @@ export function HomePage() {
     (filters.maxPrice ? 1 : 0);
 
   return (
-    <div className="min-h-screen bg-white pb-20 sm:pb-0">
+    <div className="min-h-screen bg-canvas pb-20 sm:pb-0">
       <Header
         showSearch={false}
         showAuthButtons={!isAuthenticated}
@@ -255,7 +255,7 @@ export function HomePage() {
       </section>
 
       {/* ---------- Sticky search + categories ---------- */}
-      <div className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
+      <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 py-3">
             <div className="relative flex-1">
@@ -266,7 +266,7 @@ export function HomePage() {
                 placeholder="Search products or shops..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-full border border-line bg-blush/60 py-2.5 pl-10 pr-9 text-sm text-ink placeholder-ink-soft/70 transition-colors focus:border-raspberry focus:bg-white focus:outline-none"
+                className="w-full rounded-full border border-line bg-blush/60 py-2.5 pl-10 pr-9 text-sm text-ink placeholder-ink-soft/70 transition-colors focus:border-raspberry focus:bg-surface focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -283,7 +283,7 @@ export function HomePage() {
               className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
                 isFilterOpen || activeFilterCount > 0
                   ? "border-raspberry bg-raspberry-soft text-raspberry"
-                  : "border-line bg-white text-ink hover:border-raspberry/40"
+                  : "border-line bg-surface text-ink hover:border-raspberry/40"
               }`}
               aria-expanded={isFilterOpen}
             >
@@ -310,7 +310,7 @@ export function HomePage() {
                   className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-plum text-white"
-                      : "border border-line bg-white text-ink hover:border-plum/40 hover:bg-blush"
+                      : "border border-line bg-surface text-ink hover:border-plum/40 hover:bg-blush"
                   }`}
                 >
                   {cat}
@@ -334,7 +334,7 @@ export function HomePage() {
                   onChange={(e) =>
                     setFilters((f) => ({ ...f, minPrice: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
                 />
               </div>
               <div>
@@ -349,7 +349,7 @@ export function HomePage() {
                   onChange={(e) =>
                     setFilters((f) => ({ ...f, maxPrice: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
                 />
               </div>
               <div className="col-span-2 sm:col-span-1">
@@ -364,7 +364,7 @@ export function HomePage() {
                       sortBy: e.target.value as FilterOptions["sortBy"],
                     }))
                   }
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-raspberry focus:outline-none"
                 >
                   <option value="latest">Latest first</option>
                   <option value="price-low">Price: low to high</option>
@@ -411,7 +411,7 @@ export function HomePage() {
                 <Link
                   key={s.id}
                   to={`/shop/${s.id}`}
-                  className="group flex w-44 shrink-0 items-center gap-3 rounded-2xl border border-line bg-white p-3 transition-all hover:border-raspberry/40 hover:shadow-md sm:w-auto"
+                  className="group flex w-44 shrink-0 items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition-all hover:border-raspberry/40 hover:shadow-md sm:w-auto"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raspberry-soft font-display text-lg font-bold text-raspberry">
                     {String(s.shop_name || "S").charAt(0).toUpperCase()}

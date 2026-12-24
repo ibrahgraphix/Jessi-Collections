@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/logo.jpg" />
-    <meta name="theme-color" content="#2A0F2E" />
     <title>Jessi Collections - Lets talk about fashion</title>
 
     <!-- Fonts: Bricolage Grotesque (headings) + Figtree (body) -->
@@ -28,6 +27,20 @@
     <meta property="twitter:title" content="Jessi Collections" />
     <meta property="twitter:description" content="Best products at best prices." />
     <meta property="twitter:image" content="/logo.jpg" />
+    <meta name="theme-color" content="#2A0F2E" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#150A17" media="(prefers-color-scheme: dark)" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("jessi-theme");
+          var dark =
+            stored === "dark" ||
+            (stored !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body> 

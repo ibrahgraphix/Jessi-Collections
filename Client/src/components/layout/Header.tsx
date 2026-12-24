@@ -2,6 +2,7 @@ import { Search, Menu, LogIn, UserPlus, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { MobileMenu } from "./MobileMenu";
+import { ThemeToggle } from "../common/ThemeToggle";
 import { useAuth } from "../../context/authContext";
 
 interface HeaderProps {
@@ -36,7 +37,7 @@ export function Header({
               <div className="flex items-center gap-3">
                 <Link
                   to="/"
-                  className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-2 text-white/80 transition-colors hover:bg-surface/10 hover:text-white"
                   aria-label="Back to home"
                 >
                   <ArrowLeft className="h-6 w-6" />
@@ -67,7 +68,7 @@ export function Header({
                 <>
                   <Link
                     to="/login"
-                    className="hidden items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white sm:flex"
+                    className="hidden items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-surface/10 hover:text-white sm:flex"
                   >
                     <LogIn className="h-4 w-4" />
                     <span>Login</span>
@@ -82,7 +83,7 @@ export function Header({
                   {/* Mobile Auth Buttons */}
                   <Link
                     to="/login"
-                    className="rounded-lg p-2 text-white/90 transition-colors hover:bg-white/10 sm:hidden"
+                    className="rounded-lg p-2 text-white/90 transition-colors hover:bg-surface/10 sm:hidden"
                     title="Login"
                     aria-label="Login"
                   >
@@ -98,9 +99,10 @@ export function Header({
                   </Link>
                 </>
               )}
+              <ThemeToggle variant="plum" />
               <button
                 onClick={() => setIsMenuOpen(true)}
-                className="rounded-lg p-2 text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-2 text-white/90 transition-colors hover:bg-surface/10 hover:text-white"
                 aria-label="Open menu"
               >
                 <Menu className="h-6 w-6" />
@@ -118,7 +120,7 @@ export function Header({
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full rounded-full border border-white/15 bg-white/10 py-2.5 pl-10 pr-4 text-white placeholder-white/50 backdrop-blur-sm transition-colors focus:border-raspberry focus:bg-white/15 focus:outline-none"
+                  className="w-full rounded-full border border-white/15 bg-surface/10 py-2.5 pl-10 pr-4 text-white placeholder-white/50 backdrop-blur-sm transition-colors focus:border-raspberry focus:bg-surface/15 focus:outline-none"
                 />
               </div>
             </div>

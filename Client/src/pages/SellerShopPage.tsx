@@ -12,6 +12,7 @@ import {
 import { Footer } from "../components/layout/Footer";
 import { EmptyState } from "../components/common/EmptyState";
 import { WhatsAppIcon } from "../components/common/WhatsAppIcon";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 import {
   generateWhatsAppLink,
   generateCallLink,
@@ -98,7 +99,7 @@ export function SellerShopPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-canvas">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
           <div className="h-40 animate-pulse rounded-2xl bg-blush" />
           <div className="mt-4 h-24 animate-pulse rounded-2xl bg-blush" />
@@ -109,7 +110,7 @@ export function SellerShopPage() {
 
   if (error || !sellerProfile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-4">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
         <EmptyState
           icon={RefreshCw}
           title="Shop not found"
@@ -151,9 +152,9 @@ export function SellerShopPage() {
     .join(", ");
 
   return (
-    <div className="min-h-screen bg-white pb-20 sm:pb-0">
+    <div className="min-h-screen bg-canvas pb-20 sm:pb-0">
       {/* Slim top bar */}
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate(-1)}
@@ -166,12 +167,13 @@ export function SellerShopPage() {
           <span className="truncate font-display text-sm font-semibold text-plum sm:text-base">
             {seller.shopName}
           </span>
+          <ThemeToggle className="ml-auto" />
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         {/* Seller Profile */}
-        <section className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+        <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
           <div className="bg-plum px-6 py-10 text-center sm:px-10">
             <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-3xl bg-raspberry font-display text-4xl font-bold text-white shadow-xl">
               {String(seller.shopName || "S").charAt(0).toUpperCase()}
@@ -213,7 +215,7 @@ export function SellerShopPage() {
           <div className="grid grid-cols-2 gap-3 p-5 sm:p-6">
             <a
               href={generateCallLink(seller.phoneNumber)}
-              className="flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-plum/30 hover:bg-blush"
+              className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-plum/30 hover:bg-blush"
             >
               <Phone className="h-4 w-4" />
               <span>Call</span>
